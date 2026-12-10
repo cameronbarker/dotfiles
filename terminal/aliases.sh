@@ -16,6 +16,16 @@ alias egrep='egrep --color=auto'
 alias hosts='less /etc/hosts'
 alias ehosts='edit /etc/hosts'
 
+# Shell aliases only match the command name, so handle the subcommand here.
+podman() {
+  if [[ "${1:-}" == compose ]] && command -v podman-compose >/dev/null 2>&1; then
+    shift
+    command podman-compose "$@"
+  else
+    command podman "$@"
+  fi
+}
+
 # -----------------------------------------------------------------------------
 # Tailscale
 # -----------------------------------------------------------------------------

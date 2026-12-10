@@ -10,7 +10,7 @@ ai() { command "${AI_CLI}" "$@"; }
 
 unalias size 2>/dev/null || true
 # shellcheck disable=SC2034
-PB_DESC_size="show file and folder sizes, largest first"
+PB_DESC_size="show sizes, largest first (-r recursive, --total folder total)"
 size() (
   set -o pipefail
   local mode="children" item
@@ -117,6 +117,9 @@ _pb_help_records() {
       *) category="Other" ;;
     esac
     eval "description=\${PB_DESC_${name}:-}"
+    if [ "${name}" = "size" ]; then
+      name="pb size"
+    fi
     printf "%s\t%s\t%s\n" "${category}" "${name}" "${description}"
   done
 }

@@ -10,15 +10,60 @@ ai() { command "${AI_CLI}" "$@"; }
 
 unalias size 2>/dev/null || true
 # shellcheck disable=SC2034
-PB_DESC_size="show the human-readable size of files or directories"
-size() {
+PB_DESC_size="show file and folder sizes, largest first"
+size() (
+  set -o pipefail
+  local mode="children" item
+
+  case "${1:-}" in
+    -h|--help)
+      printf '%s\n' 'Usage: pb size [--recursive | --total] [--] [path ...]' \
+        'List sizes of files and immediate folder contents (default path: .).' \
+        '  -r, --recursive   Include all nested files and folders.' \
+        '  -s, --total       Show one total per supplied path.'
+      return 0
+      ;;
+    -r|--recursive) mode="recursive"; shift ;;
+    -s|--total) mode="total"; shift ;;
+  esac
+
+  if [ "${1:-}" = "--" ]; then
+    shift
+  fi
   if [ "$#" -eq 0 ]; then
-    echo "Usage: size <file-or-directory> [...]" >&2
-    return 1
+    set -- .
   fi
 
-  command du -sh "$@"
-}
+  {
+    local result=0
+    for item in "$@"; do
+      case "${item}" in
+        -*|'!'|'(') item="./${item}" ;;
+      esac
+      if [ "${mode}" = "recursive" ]; then
+        command du -ak -- "${item}" || result=1
+      elif [ "${mode}" = "children" ] && [ -d "${item}" ] && [ ! -L "${item}" ]; then
+        command find "${item}" -mindepth 1 -maxdepth 1 -exec du -sk -- {} + || result=1
+      else
+        command du -sk -- "${item}" || result=1
+      fi
+    done
+    exit "${result}"
+  } | LC_ALL=C command sort -nr | LC_ALL=C command awk '
+    BEGIN { split("K M G T P E", units, " ") }
+    {
+      separator = index($0, "\t")
+      if (!separator) { print; next }
+      amount = substr($0, 1, separator - 1) + 0
+      unit = 1
+      while (amount >= 1024 && unit < 6) {
+        amount /= 1024
+        unit++
+      }
+      printf "%.1f%s\t%s\n", amount, units[unit], substr($0, separator + 1)
+    }
+  '
+)
 
 _pb_function_ignored() {
   local name ignored
@@ -222,6 +267,11 @@ pb() {
   query="${1:-}"
 
   case "${query}" in
+    size)
+      shift
+      size "$@"
+      return
+      ;;
     scaffold)
       if ! type scaffold >/dev/null 2>&1; then
         echo "pb: scaffold function is not loaded" >&2

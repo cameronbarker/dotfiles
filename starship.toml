@@ -45,7 +45,7 @@ modified = "!${count}"
 staged = "+${count}"
 untracked = "?${count}"
 deleted = "✘${count}"
-stashed = "$${count}"
+stashed = '\$${count}'
 
 # -----------------------------------------------------------------------------
 # Command duration

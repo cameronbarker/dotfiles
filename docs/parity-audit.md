@@ -59,7 +59,7 @@ The Neovim lockfile contains only LazyVim and lazy.nvim. Capture the full resolv
 - Homebrew and APT replace installer switches. Linux desktop regains Wayland clipboard and libsecret packages. Both Linux profiles include rsync, gawk, Python, netcat and archive support. Headless skips graphical dependencies. The old opt-out switches, archive bootstrap and uninstall script have no direct v2 equivalent.
 - Claude agents, instructions, rules, settings and six reusable skills are represented. Local settings and evaluation output are excluded. Work Mac skips settings and Codex. Personal profiles receive both clients' config. The AI binaries are optional installs.
 - All seven Codex skill directories carry over, including executable review scripts. Codex settings are create-only. The original rules directory was empty. No machine-local execution policies or authentication data were imported.
-- The prior setup linked files directly. V2 copies files. Editing a target requires re-adding plain files or editing the source template. Keep v1 files in place until all dependent machines have migrated.
+- The prior setup linked files directly. V2 copies files. Editing a target requires re-adding plain files or editing the source template. The v1 files are available from [the recovery revision](cutover.md#recovering-v1-files).
 
 ## Local-only gap
 

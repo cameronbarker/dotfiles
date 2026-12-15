@@ -2,7 +2,19 @@
 
 Follow the [migration test guide](migration-test-guide.md) to record results and decide when to proceed. V2 uses tmux exclusively.
 
-Migrate the personal Mac first, then Linux desktop, headless Linux and finally the work Mac. Keep the old checkout available until every machine is independent of its links.
+Migrate the personal Mac first, then Linux desktop, headless Linux and finally the work Mac. The last revision with the complete v1 layout is `7343c21`.
+
+## Recovering v1 files
+
+If your home still points into this checkout, old links may already be broken. Keep an existing terminal open or use `/bin/zsh -f`. The baseline script skips dangling links. Record their targets with `command ls -ld` and preserve the old shell file. To recover the previous files without switching branches, run from the repository root:
+
+```sh
+legacy=$(mktemp -d "$HOME/dotfiles-v1.XXXXXXXX")
+git archive 7343c21 | tar -x -C "$legacy"
+printf 'Recovered files in %s\n' "$legacy"
+```
+
+For rollback, point the old links and both legacy shell source lines at the corresponding paths in that directory. Restoring a link pointing at a deleted file will leave it broken. For a direct v2 migration, move dangling links aside and omit old source lines from local overrides. Check `~/.config/nvim/init.vim` and `~/.screenrc` too. V2 leaves Screen unmanaged.
 
 ## Before applying
 
@@ -27,7 +39,7 @@ Read the preview locally. It can contain private configuration. Package scripts 
 
 Open a fresh terminal and compare startup with [baseline](baseline.md). Check Git identity, `pb`, `ai`, project runtime switching, session restore and split navigation. Open Java, TypeScript and GraphQL projects and check diagnostics, completion, definition jumps and save formatting. After the first plugin sync, review the generated lockfile and capture it with `chezmoi re-add ~/.config/nvim/lazy-lock.json`. Review changes to LazyVim metadata too. Run `./validation.sh` and repeat the dry run.
 
-Remove obsolete shell hooks, links, history integrations and runtime directories only after their replacements work. Retire the root-level v1 installer and configuration after the last machine passes.
+Remove obsolete shell hooks, links, history integrations and runtime directories only after their replacements work. Keep the recovery directory until the last machine passes.
 
 ## Rollback
 

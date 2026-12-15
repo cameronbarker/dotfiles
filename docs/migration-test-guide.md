@@ -1,6 +1,6 @@
 # Dotfiles v2 migration test guide
 
-Start on the **personal Mac**. Repeat on Linux desktop, Linux headless, then the work Mac. Keep v1 available until each machine passes. Use this guide alongside the [cutover procedure](cutover.md) and [parity audit](parity-audit.md).
+Start on the **personal Mac**. Repeat on Linux desktop, Linux headless, then the work Mac. If you used the old installer, [check for broken links and recover v1 files](cutover.md#recovering-v1-files) before taking a baseline. Use this guide alongside the [cutover procedure](cutover.md) and [parity audit](parity-audit.md).
 
 **Stop before step 4 for a rehearsal.** Steps 1–3 leave the active shell files in place. Installing prerequisites, creating a backup and initializing chezmoi do write to disk. Step 4 changes your home directory and may install packages or change the login shell.
 
@@ -170,4 +170,4 @@ Copy this table into private notes. Mark each item pass, fail, pending or not ap
 | linux-headless | | | | | | | | | |
 | work-mac | | | | | | | | | |
 
-**Proceed** when the applicable workflows pass and the new login works independently. **Hold** for unresolved failures or untested required workflows. **Roll back** if the new shell is unusable, important settings are lost or managed files were affected. Use the original terminal and follow [rollback](cutover.md#rollback). If needed, `/bin/zsh -f` starts a rescue shell without your user startup files. Restore the old startup file last. Keep the backup and v1 checkout until all four profiles are accepted.
+**Proceed** when the applicable workflows pass and the new login works independently. **Hold** for unresolved failures or untested required workflows. **Roll back** if the new shell is unusable, important settings are lost or managed files were affected. Use the original terminal and follow [rollback](cutover.md#rollback). If needed, `/bin/zsh -f` starts a rescue shell without your user startup files. Restore the old startup file last. Keep the backup and any recovered v1 files until all four profiles are accepted.

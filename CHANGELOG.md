@@ -10,7 +10,7 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - Moved the PB shell toolkit into the user config directory with native zsh history, Antidote, mise and direnv.
 - Added LazyVim, tmux session selection, profile-specific AI settings and a shared secondary editor template.
 - Added pinned Linux downloads, package hooks, isolated profile checks and an install matrix.
-- Preserved the original setup during [machine cutover](docs/cutover.md).
+- Retired the v1 installer, shell modules and root configuration. See [recovery instructions](docs/cutover.md#recovering-v1-files) for machines still using v1 links.
 
 ## Earlier v1 changes
 

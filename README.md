@@ -2,7 +2,7 @@
 
 Chezmoi copies the files under [home/](home/) into your home directory. The same checkout configures macOS, Debian and Ubuntu. Zsh loads the PB toolkit, Antidote plugins and Starship. Mise manages Java and Node. Neovim uses LazyVim.
 
-**Upgrading an existing machine?** Start with the [migration test guide](docs/migration-test-guide.md). See the [parity audit](docs/parity-audit.md) for changed behavior. The original root-level configs and installer remain available during migration because existing machines link to them. Make all v2 edits under `home/`.
+**Upgrading an existing machine?** Start with the [migration test guide](docs/migration-test-guide.md). See the [parity audit](docs/parity-audit.md) for changed behavior. The v1 files were retired. If your machine still links to this checkout, see [recovering v1 files](docs/cutover.md#recovering-v1-files) before opening a new shell. Make all v2 edits under `home/`.
 
 ## Choose a profile
 

@@ -1,6 +1,6 @@
 # Contributing
 
-The v2 source root is `home/`. Use chezmoi names such as `dot_`, `executable_` and `.tmpl`. Keep shared shell behavior in `home/dot_config/pb/terminal/` and profile rules in `home/.chezmoiignore`. Avoid changes to the original root configs during cutover.
+The v2 source root is `home/`. Use chezmoi names such as `dot_`, `executable_` and `.tmpl`. Keep shared shell behavior in `home/dot_config/pb/terminal/` and profile rules in `home/.chezmoiignore`. Keep managed files under the source root.
 
 Use Bash with strict mode for standalone scripts and zsh-compatible code for sourced modules. Quote expansions, keep functions descriptive and avoid storing credentials, machine inventories or runtime data.
 

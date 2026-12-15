@@ -1,0 +1,3 @@
+prSections:
+  - title: My reviews
+    filters: is:open review-requested:@me

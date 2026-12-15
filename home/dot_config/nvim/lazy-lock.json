@@ -1,0 +1,10 @@
+{
+  "LazyVim": {
+    "branch": "main",
+    "commit": "855de2264b7522ee0946c75127acc2ddca674e1b"
+  },
+  "lazy.nvim": {
+    "branch": "main",
+    "commit": "85c7ff3711b730b4030d03144f6db6375044ae82"
+  }
+}

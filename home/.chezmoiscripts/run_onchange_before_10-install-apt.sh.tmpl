@@ -1,0 +1,17 @@
+{{ if not .isMac -}}
+#!/usr/bin/env bash
+set -euo pipefail
+admin=()
+if (( EUID != 0 )); then admin=(sudo); fi
+packages=(build-essential git git-lfs gh jq ripgrep fd-find fzf bat zoxide tmux direnv zsh unzip curl ca-certificates xz-utils zstd p7zip-full less rsync gawk python3 netcat-openbsd libarchive-tools)
+{{ if .isHeadless }}packages+=(unattended-upgrades)
+{{ else }}packages+=(fontconfig xclip wl-clipboard libsecret-tools libsecret-1-dev btop shellcheck shfmt pre-commit)
+{{ end }}
+"${admin[@]}" apt-get update
+"${admin[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
+mkdir -p "$HOME/.local/bin"
+for pair in fd:fdfind bat:batcat; do
+  target="$HOME/.local/bin/${pair%:*}"
+  if [[ ! -e "$target" ]]; then ln -s "$(command -v "${pair#*:}")" "$target"; fi
+done
+{{ end -}}

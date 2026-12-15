@@ -1,0 +1,68 @@
+{
+  "versions": {
+    "amd64": {
+      ".local/nvim": {
+        "url": "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz",
+        "sha256": "c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0"
+      },
+      ".local/bin/mise": {
+        "url": "https://github.com/jdx/mise/releases/download/v2026.12.9/mise-v2026.12.9-linux-x64",
+        "sha256": "36e459756b4bbd30597f8218d87accd675a1ce41fc3494d9e7bb751966cf0d03"
+      },
+      ".local/bin/moor": {
+        "url": "https://github.com/walles/moor/releases/download/v2.19.9/moor-v2.19.9-linux-amd64",
+        "sha256": "d0f96a8bb56c0858d4cb85568c4682d047ce772ce0e752aee81176207969126d"
+      },
+      ".local/share/fonts/Meslo": {
+        "url": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/Meslo.zip",
+        "sha256": "fb104893ecd8f57e8afacbc0a7086b42657120448d056d6093c728a9afb8e237"
+      }
+    },
+    "arm64": {
+      ".local/nvim": {
+        "url": "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-arm64.tar.gz",
+        "sha256": "2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8"
+      },
+      ".local/bin/mise": {
+        "url": "https://github.com/jdx/mise/releases/download/v2026.12.9/mise-v2026.12.9-linux-arm64",
+        "sha256": "fac352988badfe4f15f86e7e1e8667918200a459e1b4720b106fecbebc0eff51"
+      },
+      ".local/bin/moor": {
+        "url": "https://github.com/walles/moor/releases/download/v2.19.9/moor-v2.19.9-linux-arm64",
+        "sha256": "a3565afca97ea59ab7e9d79ff792db21d24593e8c5389f083ed10f45f5054456"
+      },
+      ".local/share/fonts/Meslo": {
+        "url": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/Meslo.zip",
+        "sha256": "fb104893ecd8f57e8afacbc0a7086b42657120448d056d6093c728a9afb8e237"
+      }
+    }
+  },
+  "ghDash": {
+    "linux-amd64": {
+      "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_linux-amd64",
+      "sha256": "45f9765e1870e4b81c05b4ee7e87449a8222bf589b69f354484709377275ee5f"
+    },
+    "linux-arm64": {
+      "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_linux-arm64",
+      "sha256": "06628ac22ef30e9e94237b86fad59c4b04ca9154183e54bfc7b9eea105f2eb05"
+    },
+    "darwin-amd64": {
+      "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_darwin-amd64",
+      "sha256": "6e83ced6b4dc3f6f61a7c6ec4681d14b97e561c541901dacea89b7c0699d7591"
+    },
+    "darwin-arm64": {
+      "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_darwin-arm64",
+      "sha256": "ed00ad658134bbdd1bbc30ab695a83c0e679c3c5576b834c43477921ed8a1e21"
+    }
+  },
+  "bootstrap": {
+    "amd64": {
+      "url": "https://github.com/twpayne/chezmoi/releases/download/v2.75.0/chezmoi_2.75.0_linux_amd64.tar.gz",
+      "sha256": "b98d9f3b398399417924a8f999b36a3bad6f970d0758897f7299abf437e18f84"
+    },
+    "arm64": {
+      "url": "https://github.com/twpayne/chezmoi/releases/download/v2.75.0/chezmoi_2.75.0_linux_arm64.tar.gz",
+      "sha256": "e591b245c90a553ca7c5cdf124db4f91fecce93a7e1d8ebdb7bc9cca07143133"
+    }
+  }
+}

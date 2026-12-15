@@ -1,0 +1,8 @@
+vscjava.vscode-java-pack
+GraphQL.vscode-graphql
+GraphQL.vscode-graphql-syntax
+redhat.vscode-yaml
+dbaeumer.vscode-eslint
+esbenp.prettier-vscode
+zhuangtongfa.material-theme
+PKief.material-icon-theme

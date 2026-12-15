@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }} {{ .machine }}
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+mise install --yes
+mkdir -p "$HOME/Projects"

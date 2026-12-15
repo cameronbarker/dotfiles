@@ -1,0 +1,19 @@
+typeset -U path
+path=("$HOME/.local/bin" "$HOME/.local/nvim/bin" "$HOME/.local/share/mise/shims" $path)
+{{ if .isMac -}}
+[[ -x /opt/homebrew/bin/brew ]] && path=(/opt/homebrew/bin /opt/homebrew/sbin $path)
+{{ end -}}
+export AI_CLI={{ .aiCli }}
+export PB_DOTFILES_DIR={{ dir .chezmoi.sourceDir | quote }}
+autoload -Uz compinit
+setopt auto_cd auto_pushd
+# Load completion definitions before compinit, then the interactive plugins.
+if [[ -r "$HOME/.zsh_completions_path" ]]; then
+  fpath=("$(<"$HOME/.zsh_completions_path")" $fpath)
+fi
+dump=("$HOME"/.zcompdump(N.mh-24))
+if (( $#dump )); then compinit -C; else compinit; fi
+unset dump
+source "$HOME/.config/pb/init.sh"
+[[ ! -s "$HOME/.zsh_plugins.zsh" ]] || source "$HOME/.zsh_plugins.zsh"
+[[ ! -f "$HOME/.zshrc.local" ]] || source "$HOME/.zshrc.local"

@@ -1,52 +1,9 @@
-# Repository Guidelines
+# Dotfiles v2 repository guidelines
 
-## Project Structure & Module Organization
-This repository is a dotfiles/tooling setup, not an application service.
-- Root config files: `.terminal` (sources topic modules in `terminal/*.sh`), `.vimrc`, `.gitconfig`, `.screenrc`, `starship.toml`, `vscode.jsonc`
-- Automation scripts: `install.sh`, `uninstall.sh`
-- Prompt/docs support: `prompts/`
-- Agent tooling/config: `.codex/`, `.claude/`
-
-Keep new files close to their owning concern and prefer extending existing scripts/docs over adding parallel variants.
-
-## Build, Test, and Development Commands
-Primary workflow is script-driven:
-- `./install.sh` installs/symlinks managed dotfiles and shell hooks
-- `./install.sh --git` links Git config and keeps shell setup zsh-only
-- `./install.sh --no-apt --no-atuin` skips package-manager and Atuin setup
-- `./uninstall.sh --git --nvim-appimage --atuin` removes managed links and optional installed components
-- `nvim +PlugInstall +qall` installs Neovim plugins after setup
-
-Validation commands before PR:
-- `bash -n install.sh uninstall.sh` (syntax check)
-- `shellcheck install.sh uninstall.sh .terminal terminal/*.sh` (if available)
-
-## Coding Style & Naming Conventions
-- Prefer Bash for repository automation; keep scripts POSIX-aware unless Bash features are needed.
-- Start scripts with `#!/usr/bin/env bash` and `set -euo pipefail`.
-- Quote variable expansions (`"${VAR}"`) and use descriptive function names (`install_nvim_appimage` style).
-- Keep comments brief and focused on non-obvious behavior.
-- Preserve existing file names and dotfile conventions; do not rename user-facing config paths without strong reason.
-
-## Testing Guidelines
-There is no formal unit test suite currently. Testing is operational:
-- Run syntax/lint checks above.
-- Execute install/uninstall paths in a safe environment (container/VM recommended).
-- Verify idempotency: re-running `./install.sh` should not duplicate shell markers.
-- Confirm symlink targets with `ls -l ~/.config` and related paths.
-
-## Commit & Pull Request Guidelines
-- Follow Conventional Commits used in history: `feat(scope): ...`, `docs(scope): ...`, `fix(scope): ...`.
-- Keep subject lines concise and imperative.
-- PRs should include:
-  - Summary of changed files/behavior
-  - Test plan with exact commands run
-  - Notes on platform impact (macOS vs Debian/Ubuntu)
-
-## Security & Configuration Tips
-- Never commit secrets, tokens, or machine-specific credentials.
-- Review destructive flags (`--nvim-appimage`, `--plugged`, etc.) before running uninstall options.
-- When editing shell init behavior, ensure both `~/.bashrc` and `~/.zshrc` handling remains predictable.
-
-## Related guidance
-- `.codex/AGENTS.md` — GPT vs Codex routing, inspect-first habits, and **agent** git rules (no writes without explicit approval).
+- Read [agent guidance](.codex/AGENTS.md) for routing, inspection and Git permissions. Never change Git state without explicit approval. Keep credentials, personal settings, runtime state and private backup contents out of logs and commits.
+- This is a chezmoi source repository. `.chezmoiroot` selects `home/`. Work on v2 there. Original root configs still serve machines awaiting cutover.
+- Inspect the affected templates, scripts and profile rules before editing. Preserve the work Mac exclusions and keep desktop tools off headless systems.
+- Put shell modules in `home/dot_config/pb/terminal/`. Prefer standalone Bash scripts with `#!/usr/bin/env bash`, `set -euo pipefail`, quoted expansions and descriptive names. Use zsh syntax for the interactive shell.
+- Keep scripts idempotent. Centralize release pins in `home/.chezmoidata/versions.json` and refresh via `scripts/pins.py`. Use package managers or verified downloads.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for validation. Prefer isolated runs. Do not apply to the user's live home or run integration scripts on the host without authorization.
+- Use Conventional Commits. PRs describe behavior, profile impact and exact checks performed.

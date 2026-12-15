@@ -1,6 +1,6 @@
 # Agent policy notes (non-exec)
 
-Human-readable workflow reminders for Codex and GPT. **Command enforcement** is installed globally under `~/.codex/rules/` from `.codex/rules/` (`git-safety.rules`, `destructive-commands.rules`, `secrets-safety.rules`). Test with `codex execpolicy check`.
+The shared Git approval rule lives in `home/.chezmoitemplates/git-approval`. Local execution policies are managed separately. These written instructions alone do not enforce command restrictions.
 
 ## Default workflow
 
@@ -13,7 +13,6 @@ Human-readable workflow reminders for Codex and GPT. **Command enforcement** is 
 - Never print secrets in logs or responses.
 - Use placeholders for credentials in examples.
 - Flag potential secret exposure risks before applying changes.
-- Shell commands that dump env files or credentials are blocked or prompted via `secrets-safety.rules`.
 
 ## Dependency changes
 

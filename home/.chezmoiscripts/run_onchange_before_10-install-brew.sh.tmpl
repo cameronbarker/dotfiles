@@ -1,0 +1,6 @@
+{{ if .isMac -}}
+#!/usr/bin/env bash
+set -euo pipefail
+# {{ include "../Brewfile" | sha256sum }}
+brew bundle --file={{ dir .chezmoi.sourceDir | quote }}/Brewfile
+{{ end -}}

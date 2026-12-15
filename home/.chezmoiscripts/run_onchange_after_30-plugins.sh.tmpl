@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# {{ include "dot_zsh_plugins.txt" | sha256sum }}
+zsh -f -c '
+  source "$HOME/.antidote/antidote.zsh" || exit 1
+  temp=$(mktemp "$HOME/.zsh_plugins.XXXXXXXX") || exit 1
+  antidote bundle < "$HOME/.zsh_plugins.txt" > "$temp" || exit 1
+  completions=$(antidote path zsh-users/zsh-completions) || exit 1
+  print -r -- "$completions/src" > "$HOME/.zsh_completions_path"
+  mv "$temp" "$HOME/.zsh_plugins.zsh"
+'

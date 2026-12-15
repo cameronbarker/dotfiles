@@ -1,0 +1,2 @@
+# Dynamically sourced modules, zsh parameters and aliases resolved at startup.
+disable=SC1090,SC1091,SC2139

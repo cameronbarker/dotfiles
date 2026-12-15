@@ -1,0 +1,11 @@
+{{- $machine := promptChoiceOnce . "machine" "machine" (list "personal-mac" "work-mac" "linux-desktop" "linux-headless") -}}
+{{- $work := eq $machine "work-mac" -}}
+sourceDir = {{ .chezmoi.sourceDir | dir | quote }}
+[data]
+machine = {{ $machine | quote }}
+isMac = {{ hasSuffix "-mac" $machine }}
+isWork = {{ $work }}
+isHeadless = {{ eq $machine "linux-headless" }}
+aiCli = {{ if $work }}"claude"{{ else }}"codex"{{ end }}
+name = {{ promptStringOnce . "name" "name" | quote }}
+email = {{ promptStringOnce . "email" "email" | quote }}

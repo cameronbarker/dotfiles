@@ -1,0 +1,37 @@
+[".antidote"]
+type = "git-repo"
+url = "https://github.com/mattmc3/antidote.git"
+refreshPeriod = "168h"
+clone.args = ["--depth", "1"]
+
+[".tmux/plugins/tpm"]
+type = "git-repo"
+url = "https://github.com/tmux-plugins/tpm.git"
+refreshPeriod = "168h"
+
+{{ if not .isMac }}
+{{ $assets := index .versions .chezmoi.arch }}
+{{ if not $assets }}{{ fail "Linux requires amd64 or arm64" }}{{ end }}
+{{ range $path, $asset := $assets }}
+{{ if not (and $.isHeadless (contains "fonts" $path)) }}
+[{{ $path | quote }}]
+url = {{ $asset.url | quote }}
+checksum.sha256 = {{ $asset.sha256 | quote }}
+{{ if contains "/bin/" $path }}
+type = "file"
+executable = true
+{{ else }}
+type = "archive"
+{{ if eq $path ".local/nvim" }}stripComponents = 1{{ end }}
+{{ end }}
+{{ end }}
+{{ end }}
+{{ end }}
+
+{{ $platform := printf "%s-%s" (ternary "darwin" "linux" .isMac) .chezmoi.arch }}
+{{ $dash := index .ghDash $platform }}
+[".local/share/gh/extensions/gh-dash/gh-dash"]
+type = "file"
+executable = true
+url = {{ $dash.url | quote }}
+checksum.sha256 = {{ $dash.sha256 | quote }}

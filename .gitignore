@@ -2,3 +2,11 @@ tmp/
 
 # macOS folder metadata (regenerated; causes noisy diffs / merge conflicts)
 .DS_Store
+
+# Machine-specific state
+.claude/settings.local.json
+home/dot_claude/settings.local.json
+home/dot_codex/auth.json
+home/dot_codex/sessions/
+home/dot_claude/projects/
+home/dot_claude/history.jsonl

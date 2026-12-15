@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+project=$(fd --absolute-path --type d --max-depth 3 . "$HOME/Projects" | fzf --prompt='Project > ') || exit 0
+[[ -n "$project" ]] || exit 0
+name=$(basename "$project" | tr '.:' '__')-$(printf '%s' "$project" | cksum | cut -d' ' -f1)
+if [[ -z "${TMUX:-}" ]]; then
+  exec tmux new-session -A -s "$name" -c "$project"
+fi
+tmux has-session -t "=$name" 2>/dev/null || tmux new-session -d -s "$name" -c "$project"
+tmux switch-client -t "=$name"

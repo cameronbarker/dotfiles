@@ -4,7 +4,15 @@ All notable changes to this repository are documented here. Summaries are groupe
 
 The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [Unreleased] — v2
+
+- Added copy-mode chezmoi profiles for personal and work Macs, desktop Linux and headless Linux.
+- Moved the PB shell toolkit into the user config directory with native zsh history, Antidote, mise and direnv.
+- Added LazyVim, tmux session selection, profile-specific AI settings and a shared secondary editor template.
+- Added pinned Linux downloads, package hooks, isolated profile checks and an install matrix.
+- Preserved the original setup during [machine cutover](docs/cutover.md).
+
+## Earlier v1 changes
 
 ### Added
 

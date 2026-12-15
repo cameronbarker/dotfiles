@@ -1,13 +1,8 @@
-# Validation Strategy
+# Validation strategy
 
-## Validation tiers
+1. Run `just lint` to check shell syntax and formatting.
+2. Run `just test` to render profile data and apply managed files twice in isolation. Review work exclusions and desktop paths.
+3. Run `just docker-test` for Linux package or external changes. Use a disposable Mac for Homebrew changes.
+4. Review `chezmoi diff` and `chezmoi apply --dry-run -v` on each target before applying. Check the installed environment with `just verify`.
 
-- Tier 1: Fast syntax checks for touched scripts
-- Tier 2: Shell linting for touched shell files
-- Tier 3: Broader install/uninstall smoke checks in a safe environment
-
-## Concrete commands
-
-- Tier 1: `bash -n install.sh uninstall.sh`
-- Tier 2: `shellcheck install.sh uninstall.sh .terminal terminal/*.sh` (if available)
-- Tier 3: Run `./install.sh` and `./uninstall.sh` in a container/VM for risky or cross-cutting changes
+Never share raw diffs containing local identity, credentials or application state.

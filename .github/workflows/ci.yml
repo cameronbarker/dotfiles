@@ -1,0 +1,28 @@
+name: Dotfiles
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install shellcheck shfmt && scripts/lint.sh
+  templates:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install chezmoi && scripts/test.sh
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: ["debian:12", "ubuntu:24.04"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/repo:ro" -w /repo "${{ matrix.image }}" bash scripts/integration.sh
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: HOME="$(mktemp -d)" bash scripts/integration.sh

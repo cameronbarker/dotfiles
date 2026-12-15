@@ -1,0 +1,16 @@
+**/.DS_Store
+.claude/settings.local.json
+.claude/projects
+.claude/history.jsonl
+.codex/auth.json
+.codex/sessions
+{{ if .isWork }}
+.codex
+.claude/settings.json
+{{ end }}
+{{ if not .isMac }}
+Library
+{{ end }}
+{{ if or .isMac .isHeadless }}
+.config/Code
+{{ end }}

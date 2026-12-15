@@ -1,0 +1,15 @@
+vim.opt.expandtab = true
+vim.opt.shiftwidth = 2
+vim.opt.tabstop = 2
+vim.opt.colorcolumn = "100"
+vim.opt.softtabstop = 2
+vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 8
+vim.opt.showmatch = true
+vim.opt.wrap = false
+vim.opt.timeoutlen = 500
+vim.opt.updatetime = 300
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.undofile = true
+vim.opt.wildmode = "longest:full,full"

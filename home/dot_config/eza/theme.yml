@@ -1,0 +1,2 @@
+filekinds:
+  directory: { foreground: Blue, is_bold: true }

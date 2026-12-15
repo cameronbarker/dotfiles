@@ -1,0 +1,138 @@
+[user]
+	name = {{ .name | quote }}
+	email = {{ .email | quote }}
+
+# -----------------------------------------------------------------------------
+# Core
+# -----------------------------------------------------------------------------
+[core]
+    pager = delta
+	autocrlf = input
+	excludesfile = ~/.gitignore_global
+	filemode = false
+	editor = nvim
+
+[init]
+	defaultBranch = main
+
+# -----------------------------------------------------------------------------
+# Behaviour
+# -----------------------------------------------------------------------------
+[push]
+    followTags = true
+	default = simple
+	autoSetupRemote = true
+
+[pull]
+	rebase = true
+
+[fetch]
+    all = true
+	prune = true
+
+[merge]
+    conflictstyle = zdiff3
+	log = true
+	ff = false
+
+[diff]
+    algorithm = histogram
+    colorMoved = default
+	mnemonicprefix = true
+
+# -----------------------------------------------------------------------------
+# Colour
+# -----------------------------------------------------------------------------
+[color]
+	ui = true
+
+[color "branch"]
+	current = yellow reverse
+	local = yellow
+	remote = green
+
+[color "diff"]
+	meta = yellow bold
+	frag = magenta bold
+	old = red bold
+	new = green bold
+
+[color "status"]
+	added = yellow
+	changed = green
+	untracked = red
+
+# -----------------------------------------------------------------------------
+# URL shorthands
+# -----------------------------------------------------------------------------
+[url "https://github.com/"]
+	insteadOf = gh:
+
+[url "https://bitbucket.org/"]
+	insteadOf = bb:
+
+[url "https://gist.github.com/"]
+	insteadOf = gist:
+
+# -----------------------------------------------------------------------------
+# Git LFS
+# -----------------------------------------------------------------------------
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+# -----------------------------------------------------------------------------
+# Aliases
+# -----------------------------------------------------------------------------
+[alias]
+	# Status / info
+	st = status
+	br = branch -av
+	brname = branch --show-current
+	tags = tag -l
+	root = rev-parse --show-toplevel
+	aliases = !git config --list | grep 'alias\\.' | sed 's/alias\\.\\([^=]*\\)=\\(.*\\)/\\1\\ \t => \\2/' | sort
+
+	# Log / history
+	g = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --date=relative
+	details = log -n1 -p --format=fuller
+	changes = "!f() { git log --pretty=format:'* %s' $1..$2; }; f"
+	churn = !git log --all -M -C --name-only --format='format:' "$@" | sort | grep -v '^$' | uniq -c | sort | awk 'BEGIN {print "count,file"} {print $1 "," $2}'
+	out = log --branches --not --remotes
+
+	# Staging / commits
+	all = add . --all
+	unstage = reset HEAD --
+	ci = commit
+	amend = !git log -n 1 --pretty=tformat:%s%n%n%b | git commit -F - --amend
+
+	# Branching
+	co = checkout
+	brdel = branch -D
+
+	# Remote
+	in = pull --dry-run
+
+	# Maintenance
+	this = !git init && git add . && git commit -m \"Initial commit.\"
+	export = archive -o latest.tar.gz -9 --prefix=latest/
+	subup = submodule update --init
+
+[interactive]
+    diffFilter = delta --color-only
+[delta]
+    navigate = true
+    side-by-side = true
+[rerere]
+    enabled = true
+[rebase]
+    autoStash = true
+    autoSquash = true
+[branch]
+    sort = -committerdate
+[commit]
+    verbose = true
+[help]
+    autocorrect = prompt

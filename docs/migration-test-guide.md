@@ -18,7 +18,7 @@ command -v chezmoi
 
 - [ ] The path is the intended v2 checkout and the source root is `home`.
 - [ ] Zsh is available. On Debian or Ubuntu, ensure curl, jq, git, ca-certificates and the time package are installed before the baseline.
-- [ ] On macOS, install chezmoi with `brew install chezmoi` if needed. On Linux the helper in step 3 can install it.
+- [ ] On macOS, install the prerequisites with `brew install chezmoi just shfmt shellcheck`. On Linux the helper in step 3 can install it.
 - [ ] If another checkout already manages this account through chezmoi, stop and review its configuration before initializing v2.
 
 ## 2. Preserve the current experience
@@ -32,8 +32,8 @@ tmux list-sessions
 
 Missing optional paths or no running tmux server are fine. A failed backup is a blocker.
 
-- [ ] Record the printed backup path privately. Check that its `.zshrc`, `timing.txt` and copies of your existing managed files are present. The backup follows symlinks, so record link destinations separately.
-- [ ] Save any existing `~/.zshrc.local` separately. The baseline script does not back it up. Identify custom PATH entries, exports and aliases to keep. Exclude the old `.terminal` sources and duplicate prompt or runtime hooks.
+- [ ] Wait for `Backup complete` and record that path privately. Disregard any earlier incomplete backup. Check that its `.zshrc`, `timing.txt` and copies of your existing managed files are present. Review `links.txt` privately. Valid top-level links are copied by value. Nested links are preserved. Dangling links are recorded without backing up their missing targets.
+- [ ] If you use `~/.zshrc.local`, check its backup too. Identify custom PATH entries, exports and aliases to keep. Exclude the old `.terminal` sources and duplicate prompt or runtime hooks.
 - [ ] Check for a local `ls` alias that could override eza. Note Git signing, includes and credential helpers that need to survive the migration.
 - [ ] Save work in active tmux sessions. Do not kill the server to test restoration.
 
@@ -62,11 +62,11 @@ chezmoi execute-template '{{ .machine }} / {{ .aiCli }}'
 chezmoi doctor
 ./scripts/test.sh
 chezmoi managed
-chezmoi diff
-chezmoi apply --dry-run -v
+chezmoi --no-pager diff
+chezmoi --no-pager apply --dry-run -v
 ```
 
-The profile script uses temporary homes and skips downloads and install scripts. It cannot confirm real package installation. If just, shfmt and ShellCheck are installed, also run `just lint`.
+The profile script uses temporary homes and skips downloads and install scripts. It cannot confirm real package installation. Look for `All four profiles passed.` and run `just lint`. If shfmt prints a formatting diff, review it, run `just fmt`, then repeat `just lint`.
 
 | Profile | Expected AI default | Expected preview |
 | --- | --- | --- |
@@ -79,6 +79,8 @@ The profile script uses temporary homes and skips downloads and install scripts.
 - [ ] The preview includes `.tmux.conf` and `.config/tmux/sessionizer`. V2 does not manage `.screenrc` or install GNU Screen. Existing copies may remain.
 - [ ] Review file replacements, symlink changes, package lists and account scripts. Stop for an unexpected deletion, a work-policy conflict or a missing backup.
 
+For a long preview use `chezmoi --no-pager diff | less` and press q to exit. An empty preview on a new migration warrants investigation.
+
 **Rehearsal ends here.** Continue only when ready to change this machine.
 
 ## 4. Apply and open a new terminal
@@ -86,8 +88,8 @@ The profile script uses temporary homes and skips downloads and install scripts.
 Follow [Before applying](cutover.md#before-applying) for local overrides, linked directories and the existing Neovim configuration. Skip the backup and initialization already completed. Close editors and AI clients that rewrite managed settings. Preserve original links and directories in a separate location from the baseline copies.
 
 ```sh
-chezmoi diff
-chezmoi apply --dry-run -v
+chezmoi --no-pager diff
+chezmoi --no-pager apply --dry-run -v
 ```
 
 Review the updated preview after moving links. If it matches your expectations, run separately:
@@ -151,8 +153,8 @@ zsh -ic exit
 for i in 1 2 3 4 5; do /usr/bin/time -p zsh -ic exit; done
 cd "$PB_DOTFILES_DIR"
 ./validation.sh
-chezmoi diff
-chezmoi apply --dry-run -v
+chezmoi --no-pager diff
+chezmoi --no-pager apply --dry-run -v
 ```
 
 - [ ] Median is within 150 ms of this machine's baseline. The [original Mac target](baseline.md) is 390 ms or less.

@@ -9,6 +9,8 @@ for tool in chezmoi tmux git gh delta lazygit zsh nvim fd rg fzf mise direnv jav
 done
 chezmoi verify || failed=1
 if command -v nvim >/dev/null; then
-  nvim --headless '+checkhealth' '+%print' +qa! || echo 'Review :checkhealth in Neovim' >&2
+  # checkhealth fills its buffer asynchronously; print too early yields E749.
+  nvim --headless -c 'checkhealth' -c 'sleep 2' -c '%p' -c 'qa!' \
+    || echo 'Review :checkhealth in Neovim' >&2
 fi
 exit "$failed"

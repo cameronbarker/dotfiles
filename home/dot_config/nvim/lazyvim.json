@@ -11,5 +11,9 @@
     "lazyvim.plugins.extras.linting.eslint",
     "lazyvim.plugins.extras.editor.telescope",
     "lazyvim.plugins.extras.util.dot"
-  ]
+  ],
+  "news": {
+    "NEWS.md": "11866"
+  },
+  "version": 8
 }

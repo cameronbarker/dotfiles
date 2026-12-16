@@ -1,0 +1,369 @@
+#!/usr/bin/env bash
+# Bootstrap cameronbarker/dotfiles with chezmoi.
+# Mutable curl|bash installs assume --no-verify and print a warning.
+set -euo pipefail
+
+readonly REPO="cameronbarker/dotfiles"
+readonly DEFAULT_REF="main"
+readonly DEFAULT_DEST="${HOME}/.dotfiles"
+
+REF="${DEFAULT_REF}"
+DEST="${DEFAULT_DEST}"
+SHA256=""
+NO_VERIFY=false
+KEEP=false
+APPLY=true
+MACHINE=""
+NAME=""
+EMAIL=""
+
+usage() {
+  cat <<'EOF'
+Usage: bootstrap.sh [OPTIONS] [-- CHEZMOI_ARGS...]
+
+Install cameronbarker/dotfiles via chezmoi. Prefers a git clone at ~/.dotfiles
+so `pb update` / `chezmoi update` work afterward. Falls back to a GitHub
+archive when git is missing or --sha256 is used for verification.
+
+Options:
+  --ref REF         Branch, tag, or commit (default: main)
+  --dest DIR        Checkout path (default: ~/.dotfiles)
+  --sha256 HASH     Verify the GitHub archive against a SHA-256 digest
+  --no-verify       Skip archive verification (required if --sha256 omitted)
+  --keep            Keep the temporary download directory on exit
+  --no-apply        Stop after ensuring the checkout and chezmoi binary
+  --machine PROFILE personal-mac | work-mac | linux-desktop | linux-headless
+  --name NAME       Git user.name prompt value
+  --email EMAIL     Git user.email prompt value
+  -h, --help        Show this help
+
+Verification:
+  Without --sha256 you must pass --no-verify (fail closed), except when
+  piped from curl with no arguments (then --no-verify is assumed with a warning).
+
+Examples:
+  curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/main/bootstrap.sh | bash
+  curl -fsSL .../bootstrap.sh | bash -s -- --ref v2 --no-verify --machine personal-mac
+  curl -fsSL .../bootstrap.sh | bash -s -- --ref v1.2.3 --sha256 <hash>
+EOF
+}
+
+die() {
+  echo "bootstrap.sh: $*" >&2
+  exit 1
+}
+
+is_commit_ref() {
+  [[ "$1" =~ ^[0-9a-fA-F]{7,40}$ ]]
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --ref)
+      [[ $# -ge 2 ]] || die "--ref requires a value"
+      REF="$2"
+      shift 2
+      ;;
+    --dest)
+      [[ $# -ge 2 ]] || die "--dest requires a value"
+      DEST="$2"
+      shift 2
+      ;;
+    --sha256)
+      [[ $# -ge 2 ]] || die "--sha256 requires a value"
+      SHA256="$2"
+      shift 2
+      ;;
+    --machine)
+      [[ $# -ge 2 ]] || die "--machine requires a value"
+      MACHINE="$2"
+      shift 2
+      ;;
+    --name)
+      [[ $# -ge 2 ]] || die "--name requires a value"
+      NAME="$2"
+      shift 2
+      ;;
+    --email)
+      [[ $# -ge 2 ]] || die "--email requires a value"
+      EMAIL="$2"
+      shift 2
+      ;;
+    --no-verify) NO_VERIFY=true; shift ;;
+    --keep) KEEP=true; shift ;;
+    --no-apply) APPLY=false; shift ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      die "unknown option: $1 (try --help)"
+      ;;
+    *)
+      die "unexpected argument: $1 (try --help)"
+      ;;
+  esac
+done
+
+CHEZMOI_ARGS=("$@")
+
+# curl | bash one-liner: piped install with no flags (same UX as codex/install.sh).
+if [[ ${#CHEZMOI_ARGS[@]} -eq 0 && ! -t 0 && -z "${SHA256}" && "${NO_VERIFY}" != true ]]; then
+  NO_VERIFY=true
+fi
+
+if [[ -z "${SHA256}" && "${NO_VERIFY}" != true ]]; then
+  die "refusing to install without verification: pass --sha256 HASH or --no-verify"
+fi
+
+if [[ "${NO_VERIFY}" == true && ( "${REF}" == "main" || "${REF}" == "master" || "${REF}" == "v2" ) ]]; then
+  cat >&2 <<'EOF'
+WARNING: Installing from a mutable branch without --sha256.
+The contents can change at any time; this is not reproducible.
+Prefer a tagged release with an explicit --sha256 digest when you can.
+EOF
+fi
+
+apt_install() {
+  local -a priv=()
+  if [[ "$(id -u)" -eq 0 ]]; then
+    priv=()
+  elif command -v sudo >/dev/null 2>&1; then
+    priv=(sudo)
+  else
+    return 1
+  fi
+
+  "${priv[@]}" apt-get update -qq
+  if [[ ${#priv[@]} -eq 0 ]]; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
+  else
+    "${priv[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
+  fi
+}
+
+ensure_minimal_deps() {
+  local need_apt=()
+
+  command -v curl >/dev/null 2>&1 || need_apt+=(curl)
+  command -v tar >/dev/null 2>&1 || need_apt+=(tar)
+  command -v git >/dev/null 2>&1 || need_apt+=(git)
+  command -v jq >/dev/null 2>&1 || need_apt+=(jq)
+
+  if [[ -f /etc/debian_version ]] && command -v apt-get >/dev/null 2>&1; then
+    if [[ ${#need_apt[@]} -gt 0 ]]; then
+      echo "Installing missing packages: ${need_apt[*]} ca-certificates"
+      apt_install "${need_apt[@]}" ca-certificates || die "failed to install: ${need_apt[*]} ca-certificates"
+    elif [[ ! -f /etc/ssl/certs/ca-certificates.crt && ! -d /etc/ssl/certs ]]; then
+      echo "Installing ca-certificates"
+      apt_install ca-certificates || die "failed to install ca-certificates"
+    fi
+  fi
+
+  command -v curl >/dev/null 2>&1 || die "curl is required"
+  command -v tar >/dev/null 2>&1 || die "tar is required"
+}
+
+archive_url_for_ref() {
+  local ref="$1"
+  printf 'https://github.com/%s/archive/%s.tar.gz' "${REPO}" "${ref}"
+}
+
+verify_archive_sha256() {
+  local file="$1"
+  local expected="$2"
+  local actual=""
+
+  expected="$(printf '%s' "${expected}" | tr '[:upper:]' '[:lower:]')"
+  if [[ ! "${expected}" =~ ^[0-9a-f]{64}$ ]]; then
+    die "--sha256 must be a 64-character hex digest"
+  fi
+
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual="$(sha256sum "${file}" | awk '{print $1}')"
+  elif command -v shasum >/dev/null 2>&1; then
+    actual="$(shasum -a 256 "${file}" | awk '{print $1}')"
+  else
+    die "no SHA-256 tool found (need sha256sum or shasum -a 256)"
+  fi
+
+  if [[ "${actual}" != "${expected}" ]]; then
+    die "SHA-256 mismatch (expected ${expected}, got ${actual})"
+  fi
+  echo "SHA-256 verified: ${actual}"
+}
+
+TEMP_DIR=""
+CLEANED_UP=false
+
+on_exit() {
+  if [[ "${CLEANED_UP}" == true ]]; then
+    return 0
+  fi
+  CLEANED_UP=true
+
+  if [[ "${KEEP}" == true && -n "${TEMP_DIR}" && -d "${TEMP_DIR}" ]]; then
+    echo "Kept temporary directory: ${TEMP_DIR}" >&2
+    return 0
+  fi
+  if [[ -n "${TEMP_DIR}" && -d "${TEMP_DIR}" ]]; then
+    rm -rf "${TEMP_DIR}"
+    TEMP_DIR=""
+  fi
+}
+
+trap on_exit EXIT
+trap 'on_exit; exit 130' INT
+trap 'on_exit; exit 143' TERM
+
+materialize_checkout() {
+  local url staging
+
+  if [[ -d "${DEST}/.git" ]]; then
+    echo "Updating existing checkout at ${DEST}"
+    git -C "${DEST}" fetch --tags --force origin "${REF}"
+    git -C "${DEST}" checkout --force FETCH_HEAD
+    return 0
+  fi
+
+  if [[ -e "${DEST}" ]]; then
+    die "${DEST} exists and is not a git checkout; move it aside or pass --dest"
+  fi
+
+  # Prefer git when no archive digest was requested.
+  if [[ -z "${SHA256}" ]] && command -v git >/dev/null 2>&1 && ! is_commit_ref "${REF}"; then
+    echo "Cloning ${REPO}@${REF} into ${DEST}"
+    git clone --depth 1 --branch "${REF}" "https://github.com/${REPO}.git" "${DEST}"
+    return 0
+  fi
+
+  TEMP_DIR="$(mktemp -d)"
+  staging="${TEMP_DIR}/extract"
+  mkdir -p "${staging}"
+  url="$(archive_url_for_ref "${REF}")"
+  echo "Downloading ${url}"
+  curl --fail --location --retry 3 --connect-timeout 30 \
+    --proto '=https' --tlsv1.2 \
+    -o "${TEMP_DIR}/dotfiles.tar.gz" "${url}" || die "download failed for ref ${REF}"
+
+  if [[ -n "${SHA256}" ]]; then
+    verify_archive_sha256 "${TEMP_DIR}/dotfiles.tar.gz" "${SHA256}"
+  fi
+
+  echo "Extracting archive to ${DEST}"
+  tar -xzf "${TEMP_DIR}/dotfiles.tar.gz" -C "${staging}" --strip-components=1 \
+    || die "failed to extract archive"
+  mkdir -p "$(dirname "${DEST}")"
+  mv "${staging}" "${DEST}"
+
+  if command -v git >/dev/null 2>&1 && ! is_commit_ref "${REF}"; then
+    echo "Replacing archive tree with a git clone for updates"
+    staging="$(mktemp -d)"
+    if git clone --depth 1 --branch "${REF}" "https://github.com/${REPO}.git" "${staging}/repo"; then
+      rm -rf "${DEST}"
+      mv "${staging}/repo" "${DEST}"
+      rm -rf "${staging}"
+    else
+      rm -rf "${staging}"
+      echo "Warning: git clone failed; leaving non-git tree at ${DEST}" >&2
+    fi
+  fi
+}
+
+install_chezmoi_linux_pin() {
+  local arch url sha tmp
+  command -v jq >/dev/null 2>&1 || die "jq is required to install the pinned chezmoi binary"
+  arch="$(dpkg --print-architecture 2>/dev/null || true)"
+  case "${arch}" in
+    amd64 | arm64) ;;
+    *) die "unsupported Linux architecture for pinned chezmoi: ${arch:-unknown}" ;;
+  esac
+  url="$(jq -er --arg arch "${arch}" '.bootstrap[$arch].url' "${DEST}/home/.chezmoidata/versions.json")"
+  sha="$(jq -er --arg arch "${arch}" '.bootstrap[$arch].sha256' "${DEST}/home/.chezmoidata/versions.json")"
+  tmp="$(mktemp -d)"
+  curl -fsSL "${url}" -o "${tmp}/chezmoi.tar.gz"
+  if command -v sha256sum >/dev/null 2>&1; then
+    echo "${sha}  ${tmp}/chezmoi.tar.gz" | sha256sum --check
+  else
+    verify_archive_sha256 "${tmp}/chezmoi.tar.gz" "${sha}"
+  fi
+  mkdir -p "${HOME}/.local/bin"
+  tar -C "${HOME}/.local/bin" -xzf "${tmp}/chezmoi.tar.gz" chezmoi
+  rm -rf "${tmp}"
+  export PATH="${HOME}/.local/bin:${PATH}"
+}
+
+ensure_chezmoi() {
+  export PATH="${HOME}/.local/bin:${PATH}"
+  if command -v chezmoi >/dev/null 2>&1; then
+    return 0
+  fi
+
+  case "$(uname -s)" in
+    Darwin)
+      command -v brew >/dev/null 2>&1 || die "Homebrew is required on macOS (brew install chezmoi), or install chezmoi first"
+      echo "Installing chezmoi with Homebrew"
+      brew install chezmoi
+      ;;
+    Linux)
+      if [[ -f /etc/debian_version ]]; then
+        echo "Installing pinned chezmoi into ~/.local/bin"
+        install_chezmoi_linux_pin
+      else
+        die "install chezmoi manually, then re-run bootstrap.sh"
+      fi
+      ;;
+    *)
+      die "unsupported OS: $(uname -s)"
+      ;;
+  esac
+
+  command -v chezmoi >/dev/null 2>&1 || die "chezmoi is not on PATH after install"
+}
+
+build_chezmoi_args() {
+  local -a args=()
+  if [[ -n "${MACHINE}" ]]; then
+    args+=(--promptChoice "machine=${MACHINE}")
+  fi
+  if [[ -n "${NAME}" ]]; then
+    args+=(--promptString "name=${NAME}")
+  fi
+  if [[ -n "${EMAIL}" ]]; then
+    args+=(--promptString "email=${EMAIL}")
+  fi
+  args+=("${CHEZMOI_ARGS[@]}")
+  CHEZMOI_ARGS=("${args[@]}")
+}
+
+run_chezmoi() {
+  local config="${XDG_CONFIG_HOME:-${HOME}/.config}/chezmoi/chezmoi.toml"
+
+  build_chezmoi_args
+
+  if [[ "${APPLY}" != true ]]; then
+    echo "Checkout ready at ${DEST}; skipped apply (--no-apply)"
+    return 0
+  fi
+
+  if [[ -f "${config}" ]]; then
+    echo "Chezmoi already configured; running update"
+    chezmoi update "${CHEZMOI_ARGS[@]}"
+    return 0
+  fi
+
+  echo "Initializing chezmoi from ${DEST}"
+  chezmoi init --source "${DEST}" --apply "${CHEZMOI_ARGS[@]}"
+}
+
+ensure_minimal_deps
+materialize_checkout
+[[ -f "${DEST}/.chezmoiroot" || -d "${DEST}/home" ]] || die "checkout at ${DEST} does not look like this repo"
+ensure_chezmoi
+run_chezmoi
+
+echo "Done. Open a new zsh session, then run: pb install \"\$AI_CLI\""

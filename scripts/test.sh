@@ -4,6 +4,8 @@ cd "$(dirname "$0")/.."
 cm=${CHEZMOI:-chezmoi}
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
+trap 'echo "Failed: ${machine:-setup} at scripts/test.sh line $LINENO ($BASH_COMMAND)" >&2' ERR
+unset PB_SCAFFOLDS_DIR PB_DOTFILES_DIR AI_CLI IDE
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME ZDOTDIR
 # Remove only external downloads from the disposable source copy.
 cp -R home .chezmoiroot Brewfile "$scratch/"
@@ -47,8 +49,24 @@ for machine in personal-mac work-mac linux-desktop linux-headless; do
   linux-headless)
     test ! -e "$HOME/Library"
     test ! -e "$HOME/.config/Code"
-    ! grep -q Meslo "$scratch/assets"
+    if grep -q Meslo "$scratch/assets"; then
+      echo "Unexpected font in $machine" >&2
+      exit 1
+    fi
     ;;
   esac
-  zsh -fic 'source ~/.zshrc; whence pb ai scaffold ff && [[ $EDITOR == nvim && -d $PB_SCAFFOLDS_DIR ]] && ! extract unknown 2>/dev/null'
+  zsh -fc '
+    source ~/.zshrc
+    for helper in pb ai scaffold ff; do
+      whence "$helper" || { echo "Missing helper: $helper" >&2; exit 1; }
+    done
+    [[ $EDITOR == nvim ]] || { echo "Unexpected editor" >&2; exit 1; }
+    [[ $PB_SCAFFOLDS_DIR == "$HOME/.config/pb/snippets/scaffolds" && -d $PB_SCAFFOLDS_DIR ]] ||
+      { echo "Invalid scaffold directory" >&2; exit 1; }
+    if extract unknown 2>/dev/null; then
+      echo "extract accepted an unknown format" >&2
+      exit 1
+    fi
+  '
 done
+echo "All four profiles passed."

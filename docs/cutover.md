@@ -6,7 +6,7 @@ Migrate the personal Mac first, then Linux desktop, headless Linux and finally t
 
 ## Recovering v1 files
 
-If your home still points into this checkout, old links may already be broken. Keep an existing terminal open or use `/bin/zsh -f`. The baseline script skips dangling links. Record their targets with `command ls -ld` and preserve the old shell file. To recover the previous files without switching branches, run from the repository root:
+If your home still points into this checkout, old links may already be broken. Keep an existing terminal open or use `/bin/zsh -f`. The baseline script records dangling links in `links.txt`. It cannot back up missing targets. Record their targets with `command ls -ld` and preserve the old shell file. To recover the previous files without switching branches, run from the repository root:
 
 ```sh
 legacy=$(mktemp -d "$HOME/dotfiles-v1.XXXXXXXX")
@@ -28,8 +28,8 @@ For rollback, point the old links and both legacy shell source lines at the corr
 
 ```sh
 chezmoi doctor
-chezmoi diff
-chezmoi apply --dry-run -v
+chezmoi --no-pager diff
+chezmoi --no-pager apply --dry-run -v
 chezmoi apply
 ```
 

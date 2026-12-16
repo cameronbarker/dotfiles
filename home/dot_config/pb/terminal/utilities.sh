@@ -373,7 +373,10 @@ extract() {
       7z x "$1"
     fi
     ;;
-  *.tar.zst) (set -o pipefail; zstd -dc -- "$1" | tar -xf -) ;;
+  *.tar.zst) (
+    set -o pipefail
+    zstd -dc -- "$1" | tar -xf -
+  ) ;;
   *.zip) unzip "$1" ;;
   *.gz) gunzip "$1" ;;
   *.bz2) bunzip2 "$1" ;;

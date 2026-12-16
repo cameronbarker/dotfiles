@@ -72,23 +72,25 @@ scj() {
 # reuse systemctl/journalctl completion for sc and scj
 _pb_sc_completion() {
   if [[ -n "${ZSH_VERSION:-}" ]]; then
-    (($ + functions[compdef])) || return 0
+    # Use typeset -f, not (( $+functions[name] )): shfmt -ln bash rewrites that
+    # into broken arithmetic (spaces around + / hyphens in names like add-zsh-hook).
+    typeset -f compdef >/dev/null 2>&1 || return 0
 
     local registered=0
     autoload -Uz _systemctl 2>/dev/null
-    if (($ + functions[_systemctl])); then
+    if typeset -f _systemctl >/dev/null 2>&1; then
       compdef _systemctl sc
       registered=1
     fi
     autoload -Uz _journalctl 2>/dev/null
-    if (($ + functions[_journalctl])); then
+    if typeset -f _journalctl >/dev/null 2>&1; then
       compdef _journalctl scj
       registered=1
     fi
 
     if ((registered)); then
       autoload -Uz add-zsh-hook 2>/dev/null
-      (($ + functions[add - zsh - hook])) && add-zsh-hook -D precmd _pb_sc_completion
+      typeset -f add-zsh-hook >/dev/null 2>&1 && add-zsh-hook -D precmd _pb_sc_completion
       unfunction _pb_sc_completion 2>/dev/null
     fi
     return 0
@@ -132,10 +134,10 @@ _pb_sc_completion() {
 if command -v systemctl >/dev/null 2>&1; then
   if [[ -n "${ZSH_VERSION:-}" ]]; then
     autoload -Uz add-zsh-hook 2>/dev/null
-    (($ + functions[add - zsh - hook])) && add-zsh-hook -D precmd _pb_sc_completion
-    if (($ + functions[compdef])); then
+    typeset -f add-zsh-hook >/dev/null 2>&1 && add-zsh-hook -D precmd _pb_sc_completion
+    if typeset -f compdef >/dev/null 2>&1; then
       _pb_sc_completion
-    elif (($ + functions[add - zsh - hook])); then
+    elif typeset -f add-zsh-hook >/dev/null 2>&1; then
       add-zsh-hook precmd _pb_sc_completion
     fi
   elif [[ -n "${BASH_VERSION:-}" ]]; then

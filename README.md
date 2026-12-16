@@ -19,21 +19,15 @@ The work profile leaves existing Codex files and managed Claude settings alone. 
 
 Run these commands from the repository root. Use `~/.dotfiles` for a new checkout. Chezmoi records the actual path so an existing clone can stay where it is. Choose the machine, name and email at initialization. Run `chezmoi init --prompt` to change them.
 
-### One-liner from main (mutable, not verified)
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/main/bootstrap.sh | bash
-```
-
-Same pattern as `curl -fsSL https://chatgpt.com/codex/install.sh | sh`: the script is piped in with no flags, so bootstrap assumes `--no-verify` and prints a warning. Use `bash`, not plain `sh` — this script needs Bash.
-
-Proxmox / root: same command (bootstrap uses `apt-get` directly when uid 0).
-
-During the v2 rollout, point at the branch until it is merged:
+### One-liner from v2 (mutable, not verified)
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/v2/bootstrap.sh | bash -s -- --ref v2
 ```
+
+Same pattern as `curl -fsSL https://chatgpt.com/codex/install.sh | sh`: the script is piped in without `--sha256`, so bootstrap assumes `--no-verify` and prints a warning. Use `bash`, not plain `sh` — this script needs Bash. Pass `--ref v2` so the checkout tracks this branch.
+
+Proxmox / root: same command (bootstrap uses `apt-get` directly when uid 0).
 
 Pass profile prompts non-interactively when you already know them:
 

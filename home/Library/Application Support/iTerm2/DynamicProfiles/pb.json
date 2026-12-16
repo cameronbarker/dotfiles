@@ -1,1 +1,12 @@
-{"Profiles":[{"Name":"PB","Guid":"ac3b8134-658d-4d52-94dd-aba6e95d730c","Normal Font":"MesloLGSNerdFont-Regular 14","Option Key Sends":2}]}
+{
+  "Profiles": [
+    {
+      "Name": "PB",
+      "Guid": "ac3b8134-658d-4d52-94dd-aba6e95d730c",
+      "Normal Font": "MesloLGSNFM-Regular 14",
+      "Non Ascii Font": "MesloLGSNFM-Regular 14",
+      "Use Non-ASCII Font": false,
+      "Option Key Sends": 2
+    }
+  ]
+}

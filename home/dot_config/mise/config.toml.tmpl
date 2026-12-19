@@ -8,4 +8,15 @@ starship = "latest"
 eza = "latest"
 yq = "latest"
 just = "latest"
+{{ if and .isHeadless (ne .chezmoi.uid "0") -}}
+bat = "latest"
+direnv = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+git-lfs = "latest"
+jq = "latest"
+ripgrep = "latest"
+zoxide = "latest"
+{{ end -}}
 {{ end }}

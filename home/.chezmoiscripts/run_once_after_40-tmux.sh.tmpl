@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+{{ if and .isHeadless (ne .chezmoi.uid "0") (not (and (lookPath "git") (lookPath "tmux"))) -}}
+echo "Skipping tmux plugins. Install git and tmux, then run chezmoi apply." >&2
+{{ else -}}
+"$HOME/.tmux/plugins/tpm/bin/install_plugins"
+{{ end -}}

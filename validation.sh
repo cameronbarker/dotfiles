@@ -10,7 +10,7 @@ done
 chezmoi verify || failed=1
 if command -v nvim >/dev/null; then
   # checkhealth fills its buffer asynchronously; print too early yields E749.
-  nvim --headless -c 'checkhealth' -c 'sleep 2' -c '%p' -c 'qa!' \
-    || echo 'Review :checkhealth in Neovim' >&2
+  nvim --headless -c 'checkhealth' -c 'sleep 2' -c '%p' -c 'qa!' ||
+    echo 'Review :checkhealth in Neovim' >&2
 fi
 exit "$failed"

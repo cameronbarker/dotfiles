@@ -11,6 +11,7 @@ if ((${#missing[@]})); then
   exit 127
 fi
 modules=(home/dot_config/pb/init.sh home/dot_config/pb/terminal/*.sh)
+shopt -s nullglob
 scripts=(bootstrap.sh scripts/*.sh validation.sh home/.chezmoiscripts/*.sh home/dot_config/tmux/executable_sessionizer)
 for file in "${modules[@]}"; do zsh -n "$file"; done
 for file in "${scripts[@]}"; do bash -n "$file"; done

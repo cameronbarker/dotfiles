@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+{{ if and .isHeadless (ne .chezmoi.uid "0") (not (and (lookPath "git") (lookPath "zsh"))) -}}
+echo "Skipping zsh plugins. Install git and zsh, then run chezmoi apply." >&2
+{{ else -}}
 # {{ include "dot_zsh_plugins.txt" | sha256sum }}
 zsh -f -c '
   source "$HOME/.antidote/antidote.zsh" || exit 1
@@ -9,3 +12,4 @@ zsh -f -c '
   print -r -- "$completions/src" > "$HOME/.zsh_completions_path"
   mv "$temp" "$HOME/.zsh_plugins.zsh"
 '
+{{ end -}}

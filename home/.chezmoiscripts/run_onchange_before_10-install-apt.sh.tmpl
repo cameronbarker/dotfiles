@@ -1,14 +1,17 @@
-{{ if not .isMac -}}
+{{ if and (not .isMac) (or (not .isHeadless) (eq .chezmoi.uid "0")) -}}
 #!/usr/bin/env bash
 set -euo pipefail
-admin=()
-if (( EUID != 0 )); then admin=(sudo); fi
 packages=(build-essential git git-lfs gh jq ripgrep fd-find fzf bat zoxide tmux direnv zsh unzip curl ca-certificates xz-utils zstd p7zip-full less rsync gawk python3 netcat-openbsd libarchive-tools)
 {{ if .isHeadless }}packages+=(unattended-upgrades)
 {{ else }}packages+=(fontconfig xclip wl-clipboard libsecret-tools libsecret-1-dev btop shellcheck shfmt pre-commit)
 {{ end }}
-"${admin[@]}" apt-get update
-"${admin[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
+{{ if eq .chezmoi.uid "0" -}}
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
+{{ else -}}
+sudo apt-get update
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
+{{ end -}}
 mkdir -p "$HOME/.local/bin"
 for pair in fd:fdfind bat:batcat; do
   target="$HOME/.local/bin/${pair%:*}"

@@ -1,3 +1,4 @@
+{{ if or (not .isHeadless) (eq .chezmoi.uid "0") (lookPath "git") -}}
 [".antidote"]
 type = "git-repo"
 url = "https://github.com/mattmc3/antidote.git"
@@ -8,6 +9,7 @@ clone.args = ["--depth", "1"]
 type = "git-repo"
 url = "https://github.com/tmux-plugins/tpm.git"
 refreshPeriod = "168h"
+{{ end -}}
 
 {{ if not .isMac }}
 {{ $assets := index .versions .chezmoi.arch }}

@@ -72,7 +72,7 @@ The profile script uses temporary homes and skips downloads and install scripts.
 | --- | --- | --- |
 | personal-mac | codex | Homebrew, iTerm2 PB profile, Mac VS Code settings, both AI configs |
 | linux-desktop | codex | APT, Linux Neovim, fonts, clipboard tools, Linux VS Code, both AI configs |
-| linux-headless | codex | CLI packages and unattended upgrades, no GUI settings or fonts |
+| linux-headless | codex | No GUI settings or fonts. Root gets APT and unattended upgrades on systemd. Regular users get local CLI tools without sudo or login shell changes. |
 | work-mac | claude | Mac tools and Claude guidance, no Codex targets or Claude settings.json |
 
 - [ ] The source path points into this checkout. Profile output matches the table. Resolve relevant doctor errors and any failed profile checks.

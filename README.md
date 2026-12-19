@@ -11,7 +11,7 @@ Chezmoi copies the files under [home/](home/) into your home directory. The same
 | `personal-mac` | Homebrew, iTerm2, Meslo, VS Code settings | Codex and Claude | Codex |
 | `work-mac` | Same Mac tools | Claude instructions, skills, agents and rules only | Claude |
 | `linux-desktop` | APT, Meslo and VS Code settings | Codex and Claude | Codex |
-| `linux-headless` | CLI tools, unattended upgrades on systemd | Codex and Claude | Codex |
+| `linux-headless` | CLI tools for all users. Root also installs APT packages and enables unattended upgrades on systemd. | Codex and Claude | Codex |
 
 The work profile leaves existing Codex files and managed Claude settings alone. Profile exclusions do not delete files previously installed by another profile.
 
@@ -27,7 +27,12 @@ curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/v2/bootstrap
 
 Same pattern as `curl -fsSL https://chatgpt.com/codex/install.sh | sh`: the script is piped in without `--sha256`, so bootstrap assumes `--no-verify` and prints a warning. Use `bash`, not plain `sh` — this script needs Bash. Pass `--ref v2` so the checkout tracks this branch.
 
-Proxmox / root: same command (bootstrap uses `apt-get` directly when uid 0).
+For a headless Debian or Ubuntu host, use the same command as root or as a regular user. Choose `linux-headless` when prompted or append `--machine linux-headless` after `--ref v2`. Run it as the account whose home you want to configure.
+
+- **Root** installs packages directly with APT, enables unattended upgrades on systemd and can change the login shell in an interactive session.
+- **Regular users** never invoke sudo during headless setup, even when it is installed. Mise provides tools such as ripgrep, fd, bat and fzf in your home directory. Setup leaves system packages, services and the login shell alone.
+
+For a restricted account, have trusted CA certificates, curl, tar and either jq or chezmoi available before starting. Git enables checkout updates and plugin downloads. If Git, zsh or tmux is missing, setup reports which plugins it skipped. Run `chezmoi apply` once the tools are available. If Mise reports a failed download, retry with `mise install --yes`.
 
 Pass profile prompts non-interactively when you already know them:
 
@@ -51,13 +56,15 @@ brew install chezmoi
 chezmoi init --source "$PWD" --apply
 ```
 
-On a fresh Debian or Ubuntu machine with sudo access, run
+On a fresh Debian or Ubuntu desktop with sudo access, run
 
 ```sh
 sudo apt-get update
 sudo apt-get install -y ca-certificates curl git jq
 ./scripts/linux-bootstrap.sh --apply
 ```
+
+For a headless checkout with curl, tar, CA certificates and jq installed, run `./scripts/linux-bootstrap.sh --promptChoice machine=linux-headless --apply`. With chezmoi already installed, use `chezmoi init --source "$PWD" --promptChoice machine=linux-headless --apply`.
 
 The Linux helper verifies the pinned chezmoi archive on amd64 or arm64. Run the helper as the target user. Only package and system setup need elevated privileges. The upstream `get.chezmoi.io` installer is another option if you trust executing downloaded code directly. Prefer a tagged release with `--sha256` when you need a reproducible bootstrap.
 

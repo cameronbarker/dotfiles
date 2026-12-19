@@ -59,53 +59,59 @@ is_commit_ref() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --ref)
-      [[ $# -ge 2 ]] || die "--ref requires a value"
-      REF="$2"
-      shift 2
-      ;;
-    --dest)
-      [[ $# -ge 2 ]] || die "--dest requires a value"
-      DEST="$2"
-      shift 2
-      ;;
-    --sha256)
-      [[ $# -ge 2 ]] || die "--sha256 requires a value"
-      SHA256="$2"
-      shift 2
-      ;;
-    --machine)
-      [[ $# -ge 2 ]] || die "--machine requires a value"
-      MACHINE="$2"
-      shift 2
-      ;;
-    --name)
-      [[ $# -ge 2 ]] || die "--name requires a value"
-      NAME="$2"
-      shift 2
-      ;;
-    --email)
-      [[ $# -ge 2 ]] || die "--email requires a value"
-      EMAIL="$2"
-      shift 2
-      ;;
-    --no-verify) NO_VERIFY=true; shift ;;
-    --keep) KEEP=true; shift ;;
-    --no-apply) APPLY=false; shift ;;
-    -h | --help)
-      usage
-      exit 0
-      ;;
-    --)
-      shift
-      break
-      ;;
-    -*)
-      die "unknown option: $1 (try --help)"
-      ;;
-    *)
-      die "unexpected argument: $1 (try --help)"
-      ;;
+  --ref)
+    [[ $# -ge 2 ]] || die "--ref requires a value"
+    REF="$2"
+    shift 2
+    ;;
+  --dest)
+    [[ $# -ge 2 ]] || die "--dest requires a value"
+    DEST="$2"
+    shift 2
+    ;;
+  --sha256)
+    [[ $# -ge 2 ]] || die "--sha256 requires a value"
+    SHA256="$2"
+    shift 2
+    ;;
+  --machine)
+    [[ $# -ge 2 ]] || die "--machine requires a value"
+    MACHINE="$2"
+    shift 2
+    ;;
+  --name)
+    [[ $# -ge 2 ]] || die "--name requires a value"
+    NAME="$2"
+    shift 2
+    ;;
+  --email)
+    [[ $# -ge 2 ]] || die "--email requires a value"
+    EMAIL="$2"
+    shift 2
+    ;;
+  --no-verify)
+    NO_VERIFY=true; shift
+    ;;
+  --keep)
+    KEEP=true; shift
+    ;;
+  --no-apply)
+    APPLY=false; shift
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  --)
+    shift
+    break
+    ;;
+  -*)
+    die "unknown option: $1 (try --help)"
+    ;;
+  *)
+    die "unexpected argument: $1 (try --help)"
+    ;;
   esac
 done
 
@@ -120,7 +126,7 @@ if [[ -z "${SHA256}" && "${NO_VERIFY}" != true ]]; then
   die "refusing to install without verification: pass --sha256 HASH or --no-verify"
 fi
 
-if [[ "${NO_VERIFY}" == true && ( "${REF}" == "main" || "${REF}" == "master" || "${REF}" == "v2" ) ]]; then
+if [[ "${NO_VERIFY}" == true && ("${REF}" == "main" || "${REF}" == "master" || "${REF}" == "v2") ]]; then
   cat >&2 <<'EOF'
 WARNING: Installing from a mutable branch without --sha256.
 The contents can change at any time; this is not reproducible.
@@ -130,20 +136,13 @@ fi
 
 apt_install() {
   local -a priv=()
-  if [[ "$(id -u)" -eq 0 ]]; then
-    priv=()
-  elif command -v sudo >/dev/null 2>&1; then
+  if ((EUID != 0)); then
+    [[ "$MACHINE" == linux-desktop ]] && command -v sudo >/dev/null 2>&1 || return 1
     priv=(sudo)
-  else
-    return 1
   fi
 
-  "${priv[@]}" apt-get update -qq
-  if [[ ${#priv[@]} -eq 0 ]]; then
-    DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
-  else
-    "${priv[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
-  fi
+  "${priv[@]}" apt-get update -qq || return 1
+  "${priv[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
 }
 
 ensure_minimal_deps() {
@@ -155,12 +154,21 @@ ensure_minimal_deps() {
   command -v jq >/dev/null 2>&1 || need_apt+=(jq)
 
   if [[ -f /etc/debian_version ]] && command -v apt-get >/dev/null 2>&1; then
-    if [[ ${#need_apt[@]} -gt 0 ]]; then
-      echo "Installing missing packages: ${need_apt[*]} ca-certificates"
-      apt_install "${need_apt[@]}" ca-certificates || die "failed to install: ${need_apt[*]} ca-certificates"
-    elif [[ ! -f /etc/ssl/certs/ca-certificates.crt && ! -d /etc/ssl/certs ]]; then
-      echo "Installing ca-certificates"
-      apt_install ca-certificates || die "failed to install ca-certificates"
+    if [[ ! -f /etc/ssl/certs/ca-certificates.crt && ! -d /etc/ssl/certs ]] || ((${#need_apt[@]})); then
+      need_apt+=(ca-certificates)
+    fi
+    # Move the usual profile choice ahead of chezmoi only when an interactive
+    # first install needs to decide whether it may use sudo.
+    if ((EUID != 0 && ${#need_apt[@]})) && [[ -z "$MACHINE" && "$APPLY" == true && -t 2 &&
+      ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/chezmoi.toml" ]]; then
+      read -r -p "Machine (linux-headless or linux-desktop): " MACHINE </dev/tty
+      [[ "$MACHINE" == linux-headless || "$MACHINE" == linux-desktop ]] || die "invalid Linux profile"
+    fi
+    if ((${#need_apt[@]})) && [[ "$EUID" == 0 || "$MACHINE" == linux-desktop ]]; then
+      echo "Installing missing packages: ${need_apt[*]}"
+      apt_install "${need_apt[@]}" || die "failed to install: ${need_apt[*]}"
+    elif ! command -v chezmoi >/dev/null && ! command -v jq >/dev/null; then
+      die "need jq to verify the pinned installer or an existing chezmoi on PATH. For desktop APT setup, pass --machine linux-desktop."
     fi
   fi
 
@@ -255,8 +263,8 @@ materialize_checkout() {
   fi
 
   echo "Extracting archive to ${DEST}"
-  tar -xzf "${TEMP_DIR}/dotfiles.tar.gz" -C "${staging}" --strip-components=1 \
-    || die "failed to extract archive"
+  tar -xzf "${TEMP_DIR}/dotfiles.tar.gz" -C "${staging}" --strip-components=1 ||
+    die "failed to extract archive"
   mkdir -p "$(dirname "${DEST}")"
   mv "${staging}" "${DEST}"
 
@@ -279,8 +287,8 @@ install_chezmoi_linux_pin() {
   command -v jq >/dev/null 2>&1 || die "jq is required to install the pinned chezmoi binary"
   arch="$(dpkg --print-architecture 2>/dev/null || true)"
   case "${arch}" in
-    amd64 | arm64) ;;
-    *) die "unsupported Linux architecture for pinned chezmoi: ${arch:-unknown}" ;;
+  amd64 | arm64) ;;
+  *) die "unsupported Linux architecture for pinned chezmoi: ${arch:-unknown}" ;;
   esac
   url="$(jq -er --arg arch "${arch}" '.bootstrap[$arch].url' "${DEST}/home/.chezmoidata/versions.json")"
   sha="$(jq -er --arg arch "${arch}" '.bootstrap[$arch].sha256' "${DEST}/home/.chezmoidata/versions.json")"
@@ -294,32 +302,30 @@ install_chezmoi_linux_pin() {
   mkdir -p "${HOME}/.local/bin"
   tar -C "${HOME}/.local/bin" -xzf "${tmp}/chezmoi.tar.gz" chezmoi
   rm -rf "${tmp}"
-  export PATH="${HOME}/.local/bin:${PATH}"
 }
 
 ensure_chezmoi() {
-  export PATH="${HOME}/.local/bin:${PATH}"
   if command -v chezmoi >/dev/null 2>&1; then
     return 0
   fi
 
   case "$(uname -s)" in
-    Darwin)
-      command -v brew >/dev/null 2>&1 || die "Homebrew is required on macOS (brew install chezmoi), or install chezmoi first"
-      echo "Installing chezmoi with Homebrew"
-      brew install chezmoi
-      ;;
-    Linux)
-      if [[ -f /etc/debian_version ]]; then
-        echo "Installing pinned chezmoi into ~/.local/bin"
-        install_chezmoi_linux_pin
-      else
-        die "install chezmoi manually, then re-run bootstrap.sh"
-      fi
-      ;;
-    *)
-      die "unsupported OS: $(uname -s)"
-      ;;
+  Darwin)
+    command -v brew >/dev/null 2>&1 || die "Homebrew is required on macOS (brew install chezmoi), or install chezmoi first"
+    echo "Installing chezmoi with Homebrew"
+    brew install chezmoi
+    ;;
+  Linux)
+    if [[ -f /etc/debian_version ]]; then
+      echo "Installing pinned chezmoi into ~/.local/bin"
+      install_chezmoi_linux_pin
+    else
+      die "install chezmoi manually, then re-run bootstrap.sh"
+    fi
+    ;;
+  *)
+    die "unsupported OS: $(uname -s)"
+    ;;
   esac
 
   command -v chezmoi >/dev/null 2>&1 || die "chezmoi is not on PATH after install"
@@ -343,8 +349,6 @@ build_chezmoi_args() {
 run_chezmoi() {
   local config="${XDG_CONFIG_HOME:-${HOME}/.config}/chezmoi/chezmoi.toml"
 
-  build_chezmoi_args
-
   if [[ "${APPLY}" != true ]]; then
     echo "Checkout ready at ${DEST}; skipped apply (--no-apply)"
     return 0
@@ -357,13 +361,19 @@ run_chezmoi() {
   fi
 
   echo "Initializing chezmoi from ${DEST}"
+  build_chezmoi_args
   chezmoi init --source "${DEST}" --apply "${CHEZMOI_ARGS[@]}"
 }
 
+export PATH="${HOME}/.local/bin:$PATH"
 ensure_minimal_deps
 materialize_checkout
 [[ -f "${DEST}/.chezmoiroot" || -d "${DEST}/home" ]] || die "checkout at ${DEST} does not look like this repo"
 ensure_chezmoi
 run_chezmoi
 
-echo "Done. Open a new zsh session, then run: pb install \"\$AI_CLI\""
+if command -v zsh >/dev/null; then
+  echo "Done. Open a new zsh session, then run: pb install \"\$AI_CLI\""
+else
+  echo "Done. The PB shell helpers require zsh."
+fi

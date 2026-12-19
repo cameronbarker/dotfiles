@@ -33,7 +33,7 @@ chezmoi --no-pager apply --dry-run -v
 chezmoi apply
 ```
 
-Read the preview locally. It can contain private configuration. Package scripts can install software and change system settings. The headless profile enables unattended upgrades on systemd. If an interactive login shell change was skipped, set zsh as your login shell when ready.
+Read the preview locally. It can contain private configuration. Package scripts can install software and change system settings. On headless Linux, only root installs APT packages and enables unattended upgrades on systemd. Regular users get a user-local setup that leaves the login shell unchanged. If zsh is available, start it with `zsh`.
 
 ## Acceptance
 

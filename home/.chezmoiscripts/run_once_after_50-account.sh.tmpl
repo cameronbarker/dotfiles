@@ -1,10 +1,11 @@
+{{ if or (not .isHeadless) (eq .chezmoi.uid "0") -}}
 #!/usr/bin/env bash
 set -euo pipefail
 {{ if .isHeadless }}
 if [[ -d /run/systemd/system ]]; then
-  if (( EUID == 0 )); then systemctl enable --now unattended-upgrades
-  else sudo systemctl enable --now unattended-upgrades; fi
+  systemctl enable --now unattended-upgrades
 fi
 {{ end }}
 if [[ -t 0 && "${SHELL:-}" != */zsh ]]; then chsh -s /bin/zsh; fi
 {{ if and (not .isMac) (not .isHeadless) }}fc-cache -f{{ end }}
+{{ end -}}

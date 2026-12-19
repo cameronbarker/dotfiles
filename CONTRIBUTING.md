@@ -6,7 +6,12 @@ Use Bash with strict mode for standalone scripts and zsh-compatible code for sou
 
 ## Development
 
-Install chezmoi, zsh, just, shfmt, ShellCheck, pre-commit and gitleaks. Run `pre-commit install` if you want local hooks.
+Install chezmoi, zsh, just, shfmt, ShellCheck, pre-commit and Gitleaks. Set up the local hooks in each clone.
+
+- `pre-commit install` enables lint, end-of-file and merge-conflict checks at commit time.
+- `just install-pre-push` installs [the Gitleaks hook](scripts/pre-push.sh) without replacing an existing hook. It scans outgoing commits for each branch or tag and skips deletions. For a new branch it excludes commits reachable from local tracking refs for that remote. A finding or scan failure blocks the push. Gitleaks redacts detected values.
+
+## Checks
 
 - `just fmt` formats the shell sources. `just lint` checks syntax, formatting and ShellCheck.
 - `just test` renders the four profiles and checks file-only applies in temporary homes. It skips package installers and network downloads.

@@ -1,3 +1,5 @@
+# Gitleaks runs in Git's native pre-push hook (scripts/pre-push.sh).
+default_stages: [pre-commit]
 repos:
   - repo: local
     hooks:
@@ -5,11 +7,6 @@ repos:
         name: ShellCheck and shfmt
         language: system
         entry: scripts/lint.sh
-        pass_filenames: false
-      - id: gitleaks
-        name: Scan staged changes
-        language: system
-        entry: gitleaks git --pre-commit --staged --redact
         pass_filenames: false
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

@@ -98,4 +98,6 @@ Allow plugin installation to finish. Run `:Mason` and `:checkhealth`. For GraphQ
 
 Edit templates in the checkout to preserve profile logic. Keep machine-only additions in `~/.zshrc.local`. VS Code is the default secondary editor. Set `IDE=cursor` in that local file to use Cursor for extension installs.
 
+Chezmoi seeds `~/.tweakcc/config.json` on install or update and preserves existing tweakcc config files. Install tweakcc separately if you use it.
+
 See [shortcuts](docs/cheatsheet.md), [contributing](CONTRIBUTING.md), the [Brewfile](Brewfile), [Linux packages](home/.chezmoiscripts/run_onchange_before_10-install-apt.sh.tmpl), and [release pins](home/.chezmoidata/versions.json).

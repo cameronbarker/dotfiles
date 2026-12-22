@@ -80,6 +80,11 @@ for machine in personal-mac work-mac linux-desktop linux-headless; do
   "$cm" verify -x scripts
   "$cm" apply -x scripts -nv >"$scratch/repeat"
   test ! -s "$scratch/repeat"
+  cmp home/dot_tweakcc/create_config.json "$HOME/.tweakcc/config.json"
+  printf '%s\n' '{"settings":{"thinkingStyle":{"updateInterval":120}}}' >"$scratch/local-tweakcc.json"
+  cp "$scratch/local-tweakcc.json" "$HOME/.tweakcc/config.json"
+  "$cm" apply "$HOME/.tweakcc/config.json"
+  cmp "$scratch/local-tweakcc.json" "$HOME/.tweakcc/config.json"
   test -f "$HOME/.claude/CLAUDE.md"
   test -x "$HOME/.config/tmux/sessionizer"
   test ! -e "$HOME/.screenrc"

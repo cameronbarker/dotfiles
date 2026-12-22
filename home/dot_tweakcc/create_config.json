@@ -1,0 +1,55 @@
+{
+  "settings": {
+    "thinkingVerbs": {
+      "format": "{}… ",
+      "verbs": ["Working", "Thinking", "Processing"]
+    },
+    "thinkingStyle": {
+      "updateInterval": 80,
+      "phases": ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
+      "reverseMirror": false
+    },
+    "inputPatternHighlighters": [
+      {
+        "name": "Requirements",
+        "regex": "\\b(MUST NOT|MUST|NEVER|ALWAYS|IMPORTANT)\\b",
+        "regexFlags": "g",
+        "format": "{MATCH}",
+        "styling": ["bold"],
+        "foregroundColor": "rgb(243,139,168)",
+        "backgroundColor": null,
+        "enabled": true
+      },
+      {
+        "name": "File paths",
+        "regex": "(?<![\\w./~:@-])(?:(?:~?/|\\.{1,2}/)(?:[\\w.-]+/)*[\\w.-]*[\\w-]|(?:[\\w.-]+/)+[\\w.-]*\\.[\\w-]+)(?![\\w/-]|\\.[\\w.])",
+        "regexFlags": "g",
+        "format": "{MATCH}",
+        "styling": [],
+        "foregroundColor": "rgb(137,180,250)",
+        "backgroundColor": null,
+        "enabled": true
+      },
+      {
+        "name": "Environment variables",
+        "regex": "\\$(?:\\{[A-Z_][A-Z0-9_]*\\}|[A-Z_][A-Z0-9_]*\\b)",
+        "regexFlags": "g",
+        "format": "{MATCH}",
+        "styling": [],
+        "foregroundColor": "rgb(249,226,175)",
+        "backgroundColor": null,
+        "enabled": true
+      },
+      {
+        "name": "CLI commands",
+        "regex": "\\b(git|npm|pnpm|yarn|docker|kubectl|terraform|pytest)[ \\t]+[\\w-]+",
+        "regexFlags": "g",
+        "format": "{MATCH}",
+        "styling": ["bold"],
+        "foregroundColor": "rgb(166,227,161)",
+        "backgroundColor": null,
+        "enabled": false
+      }
+    ]
+  }
+}

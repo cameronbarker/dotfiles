@@ -4,6 +4,12 @@
 .claude/history.jsonl
 .codex/auth.json
 .codex/sessions
+{{ $xdgConfigHome := env "XDG_CONFIG_HOME" }}
+{{ if not (stat (joinPath .chezmoi.destDir ".tweakcc")) }}
+{{ if or (stat (joinPath .chezmoi.destDir ".claude" "tweakcc" "config.json")) (and $xdgConfigHome (stat (joinPath $xdgConfigHome "tweakcc" "config.json"))) }}
+.tweakcc
+{{ end }}
+{{ end }}
 {{ if .isWork }}
 .codex
 .claude/settings.json

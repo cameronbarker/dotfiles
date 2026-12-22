@@ -43,7 +43,7 @@ Verification:
 
 Examples:
   curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/main/bootstrap.sh | bash
-  curl -fsSL .../bootstrap.sh | bash -s -- --ref v2 --no-verify --machine personal-mac
+  curl -fsSL .../bootstrap.sh | bash -s -- --machine personal-mac
   curl -fsSL .../bootstrap.sh | bash -s -- --ref v1.2.3 --sha256 <hash>
 EOF
 }
@@ -228,13 +228,37 @@ trap on_exit EXIT
 trap 'on_exit; exit 130' INT
 trap 'on_exit; exit 143' TERM
 
+update_existing_checkout() {
+  echo "Updating existing checkout at ${DEST}"
+
+  if [[ "${REF}" != "${DEFAULT_REF}" ]]; then
+    git -C "${DEST}" fetch --tags origin "${REF}"
+    git -C "${DEST}" switch --detach FETCH_HEAD
+    return
+  fi
+
+  local upstream="origin/${DEFAULT_REF}"
+  git -C "${DEST}" fetch origin "refs/heads/${DEFAULT_REF}:refs/remotes/${upstream}"
+
+  # Earlier bootstrap installs used shallow clones that only fetched v2.
+  if [[ "$(git -C "${DEST}" config --get-all remote.origin.fetch)" == "+refs/heads/v2:refs/remotes/origin/v2" ]]; then
+    git -C "${DEST}" remote set-branches origin "${DEFAULT_REF}"
+  fi
+
+  if git -C "${DEST}" show-ref --verify --quiet "refs/heads/${DEFAULT_REF}"; then
+    git -C "${DEST}" switch "${DEFAULT_REF}"
+    git -C "${DEST}" merge --ff-only "${upstream}"
+    git -C "${DEST}" branch --set-upstream-to="${upstream}"
+  else
+    git -C "${DEST}" switch --track "${upstream}"
+  fi
+}
+
 materialize_checkout() {
   local url staging
 
-  if [[ -d "${DEST}/.git" ]]; then
-    echo "Updating existing checkout at ${DEST}"
-    git -C "${DEST}" fetch --tags --force origin "${REF}"
-    git -C "${DEST}" checkout --force FETCH_HEAD
+  if [[ -e "${DEST}/.git" ]]; then
+    update_existing_checkout
     return 0
   fi
 
@@ -355,8 +379,8 @@ run_chezmoi() {
   fi
 
   if [[ -f "${config}" ]]; then
-    echo "Chezmoi already configured; running update"
-    chezmoi update "${CHEZMOI_ARGS[@]}"
+    echo "Chezmoi already configured; applying from ${DEST}"
+    chezmoi apply --source "${DEST}" "${CHEZMOI_ARGS[@]}"
     return 0
   fi
 

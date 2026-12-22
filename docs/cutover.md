@@ -4,6 +4,18 @@ Follow the [migration test guide](migration-test-guide.md) to record results and
 
 Migrate the personal Mac first, then Linux desktop, headless Linux and finally the work Mac. The last revision with the complete v1 layout is `7343c21`.
 
+## Switch an existing Chezmoi checkout to `main`
+
+If this machine already uses Chezmoi from the `v2` branch, run the `main` bootstrap once against its existing checkout.
+
+```sh
+source_dir=$(chezmoi git -- rev-parse --show-toplevel) &&
+  curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/main/bootstrap.sh \
+    | bash -s -- --dest "$source_dir"
+```
+
+Bootstrap switches the checkout to `main`, sets its upstream to `origin/main`, and applies the existing Chezmoi profile. Use `pb update` for subsequent updates.
+
 ## Recovering v1 files
 
 If your home still points into this checkout, old links may already be broken. Keep an existing terminal open or use `/bin/zsh -f`. The baseline script records dangling links in `links.txt`. It cannot back up missing targets. Record their targets with `command ls -ld` and preserve the old shell file. To recover the previous files without switching branches, run from the repository root:

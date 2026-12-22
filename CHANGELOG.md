@@ -6,7 +6,7 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ## [Unreleased] — v2
 
-- Restored root [`bootstrap.sh`](bootstrap.sh) for the curl|bash one-liner; it clones to `~/.dotfiles`, installs chezmoi, and runs `chezmoi init --apply` (mutable `main`/`v2` assumes `--no-verify` with a warning).
+- Restored root [`bootstrap.sh`](bootstrap.sh) for the curl|bash one-liner. It clones `main` to `~/.dotfiles`, installs chezmoi, and runs `chezmoi init --apply`. Rerun it once to move an existing Chezmoi checkout from `v2` to `main` for future `pb update` runs.
 - Added copy-mode chezmoi profiles for personal and work Macs, desktop Linux and headless Linux.
 - Moved the PB shell toolkit into the user config directory with native zsh history, Antidote, mise and direnv.
 - Added LazyVim, tmux session selection, profile-specific AI settings and a shared secondary editor template.

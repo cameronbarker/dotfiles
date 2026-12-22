@@ -19,15 +19,15 @@ The work profile leaves existing Codex files and managed Claude settings alone. 
 
 Run these commands from the repository root. Use `~/.dotfiles` for a new checkout. Chezmoi records the actual path so an existing clone can stay where it is. Choose the machine, name and email at initialization. Run `chezmoi init --prompt` to change them.
 
-### One-liner from v2 (mutable, not verified)
+### One-liner from `main` (mutable, not verified)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/v2/bootstrap.sh | bash -s -- --ref v2
+curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/main/bootstrap.sh | bash
 ```
 
-Same pattern as `curl -fsSL https://chatgpt.com/codex/install.sh | sh`: the script is piped in without `--sha256`, so bootstrap assumes `--no-verify` and prints a warning. Use `bash`, not plain `sh` — this script needs Bash. Pass `--ref v2` so the checkout tracks this branch.
+Bootstrap defaults to `main`. When piped into Bash without `--sha256`, it assumes `--no-verify` and prints a warning. If your Chezmoi checkout still tracks the `v2` branch, [switch it to `main`](docs/cutover.md#switch-an-existing-chezmoi-checkout-to-main).
 
-For a headless Debian or Ubuntu host, use the same command as root or as a regular user. Choose `linux-headless` when prompted or append `--machine linux-headless` after `--ref v2`. Run it as the account whose home you want to configure.
+For a headless Debian or Ubuntu host, use the same command as root or as a regular user. Choose `linux-headless` when prompted or replace `bash` with `bash -s -- --machine linux-headless`. Run it as the account whose home you want to configure.
 
 - **Root** installs packages directly with APT, enables unattended upgrades on systemd and can change the login shell in an interactive session.
 - **Regular users** never invoke sudo during headless setup, even when it is installed. Mise provides tools such as ripgrep, fd, bat and fzf in your home directory. Setup leaves system packages, services and the login shell alone.
@@ -37,17 +37,24 @@ For a restricted account, have trusted CA certificates, curl, tar and either jq 
 Pass profile prompts non-interactively when you already know them:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/v2/bootstrap.sh | bash -s -- \
-  --ref v2 --machine personal-mac --name "Your Name" --email you@example.com
+curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/main/bootstrap.sh | bash -s -- \
+  --machine personal-mac --name "Your Name" --email you@example.com
 ```
 
-After the shell helpers are installed, run the same update path through:
+After the shell helpers are installed, `pb update` pulls and applies changes from the branch your Chezmoi checkout tracks.
 
 ```sh
 pb update
 ```
 
 ### Manual install from a clone
+
+Run the install commands below from a checkout of `main`. To create a new checkout, run
+
+```sh
+git clone --branch main https://github.com/cameronbarker/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
+```
 
 On a fresh Mac with Homebrew, run
 

@@ -105,6 +105,7 @@
 	# Staging / commits
 	all = add . --all
 	unstage = reset HEAD --
+	undo = "!bash \"$HOME/.config/pb/terminal/git-undo.sh\""
 	ci = commit
 	amend = !git log -n 1 --pretty=tformat:%s%n%n%b | git commit -F - --amend
 
@@ -114,6 +115,7 @@
 
 	# Remote
 	in = pull --dry-run
+	open = !gh repo view --web
 
 	# Maintenance
 	this = !git init && git add . && git commit -m \"Initial commit.\"

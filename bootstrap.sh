@@ -176,6 +176,82 @@ ensure_minimal_deps() {
   command -v tar >/dev/null 2>&1 || die "tar is required"
 }
 
+macos_clt_ready() {
+  xcode-select -p >/dev/null 2>&1
+}
+
+load_macos_brew() {
+  local prefix
+
+  if command -v brew >/dev/null 2>&1; then
+    return 0
+  fi
+
+  for prefix in /opt/homebrew /usr/local; do
+    if [[ -x "${prefix}/bin/brew" ]]; then
+      PATH="${prefix}/bin:${prefix}/sbin:${PATH}"
+      export PATH
+      return 0
+    fi
+  done
+  return 1
+}
+
+have_tty() {
+  [[ -e /dev/tty ]] && { : </dev/tty; } 2>/dev/null
+}
+
+ensure_macos_clt() {
+  local waited=0
+
+  macos_clt_ready && return 0
+
+  echo "Installing Xcode Command Line Tools" >&2
+  echo "Accept the macOS dialog and leave this window open." >&2
+  xcode-select --install >/dev/null 2>&1 || true
+
+  until macos_clt_ready; do
+    if ((waited >= 3600)); then
+      die "Command Line Tools are still missing. Finish the installer, then re-run bootstrap.sh"
+    fi
+    sleep 5
+    waited=$((waited + 5))
+  done
+}
+
+ensure_macos_homebrew() {
+  local installer=""
+
+  load_macos_brew && return 0
+  ((EUID != 0)) || die "run bootstrap as a normal user so Homebrew can install"
+  have_tty || die "Homebrew install needs a terminal for the password prompt"
+
+  echo "Installing Homebrew" >&2
+  installer="$(mktemp)"
+  if ! curl --fail --location --retry 3 --connect-timeout 30 \
+    --proto '=https' --tlsv1.2 \
+    -o "${installer}" \
+    "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"; then
+    rm -f "${installer}"
+    die "failed to download the Homebrew installer"
+  fi
+
+  # curl|bash leaves stdin as a pipe; Homebrew needs a TTY to ask for sudo.
+  if ! /bin/bash "${installer}" </dev/tty; then
+    rm -f "${installer}"
+    die "Homebrew installation failed"
+  fi
+  rm -f "${installer}"
+  load_macos_brew || die "Homebrew is not on PATH after install"
+}
+
+ensure_macos_prereqs() {
+  [[ "$(uname -s)" == Darwin ]] || return 0
+  ensure_macos_clt
+  command -v git >/dev/null 2>&1 || die "git is required after installing Command Line Tools"
+  ensure_macos_homebrew
+}
+
 archive_url_for_ref() {
   local ref="$1"
   printf 'https://github.com/%s/archive/%s.tar.gz' "${REPO}" "${ref}"
@@ -335,7 +411,7 @@ ensure_chezmoi() {
 
   case "$(uname -s)" in
   Darwin)
-    command -v brew >/dev/null 2>&1 || die "Homebrew is required on macOS (brew install chezmoi), or install chezmoi first"
+    load_macos_brew || die "Homebrew is required on macOS"
     echo "Installing chezmoi with Homebrew"
     brew install chezmoi
     ;;
@@ -366,8 +442,14 @@ build_chezmoi_args() {
   if [[ -n "${EMAIL}" ]]; then
     args+=(--promptString "email=${EMAIL}")
   fi
-  args+=("${CHEZMOI_ARGS[@]}")
-  CHEZMOI_ARGS=("${args[@]}")
+  # macOS /bin/bash 3.2 treats "${empty[@]}" as unbound under set -u.
+  if ((${#CHEZMOI_ARGS[@]})); then
+    args+=("${CHEZMOI_ARGS[@]}")
+  fi
+  CHEZMOI_ARGS=()
+  if ((${#args[@]})); then
+    CHEZMOI_ARGS=("${args[@]}")
+  fi
 }
 
 run_chezmoi() {
@@ -380,17 +462,26 @@ run_chezmoi() {
 
   if [[ -f "${config}" ]]; then
     echo "Chezmoi already configured; applying from ${DEST}"
-    chezmoi apply --source "${DEST}" "${CHEZMOI_ARGS[@]}"
+    if ((${#CHEZMOI_ARGS[@]})); then
+      chezmoi apply --source "${DEST}" "${CHEZMOI_ARGS[@]}"
+    else
+      chezmoi apply --source "${DEST}"
+    fi
     return 0
   fi
 
   echo "Initializing chezmoi from ${DEST}"
   build_chezmoi_args
-  chezmoi init --source "${DEST}" --apply "${CHEZMOI_ARGS[@]}"
+  if ((${#CHEZMOI_ARGS[@]})); then
+    chezmoi init --source "${DEST}" --apply "${CHEZMOI_ARGS[@]}"
+  else
+    chezmoi init --source "${DEST}" --apply
+  fi
 }
 
 export PATH="${HOME}/.local/bin:$PATH"
 ensure_minimal_deps
+ensure_macos_prereqs
 materialize_checkout
 [[ -f "${DEST}/.chezmoiroot" || -d "${DEST}/home" ]] || die "checkout at ${DEST} does not look like this repo"
 ensure_chezmoi

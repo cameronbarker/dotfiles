@@ -27,6 +27,8 @@ curl -fsSL https://raw.githubusercontent.com/cameronbarker/dotfiles/main/bootstr
 
 Bootstrap defaults to `main`. When piped into Bash without `--sha256`, it assumes `--no-verify` and prints a warning. If your Chezmoi checkout still tracks the `v2` branch, [switch it to `main`](docs/cutover.md#switch-an-existing-chezmoi-checkout-to-main).
 
+On a fresh Mac, bootstrap installs the Xcode Command Line Tools and Homebrew when they are missing. Accept the Apple dialog, enter your password if Homebrew asks, and leave the terminal open until it finishes.
+
 For a headless Debian or Ubuntu host, use the same command as root or as a regular user. Choose `linux-headless` when prompted or replace `bash` with `bash -s -- --machine linux-headless`. Run it as the account whose home you want to configure.
 
 - **Root** installs packages directly with APT, enables unattended upgrades on systemd and can change the login shell in an interactive session.
@@ -56,7 +58,7 @@ git clone --branch main https://github.com/cameronbarker/dotfiles.git ~/.dotfile
 cd ~/.dotfiles
 ```
 
-On a fresh Mac with Homebrew, run
+On a Mac that already has Homebrew, run
 
 ```sh
 brew install chezmoi

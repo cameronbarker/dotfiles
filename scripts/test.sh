@@ -99,7 +99,16 @@ for machine in personal-mac work-mac linux-desktop linux-headless; do
     grep -q AI_CLI=codex "$HOME/.zshrc"
   fi
   case "$machine" in
-  *-mac) test -f "$HOME/Library/Application Support/iTerm2/DynamicProfiles/pb.json" ;;
+  *-mac)
+    python3 - "$HOME/Library/Application Support/iTerm2/DynamicProfiles/pb.json" <<'PY'
+import json, sys
+profile = json.load(open(sys.argv[1]))["Profiles"][0]
+bg = profile["Background Color"]
+assert profile["Use Separate Colors for Light and Dark Mode"] is False
+assert bg["Red Component"] < 0.2 and bg["Green Component"] < 0.2 and bg["Blue Component"] < 0.3
+assert "Ansi 15 Color" in profile and "Foreground Color" in profile
+PY
+    ;;
   linux-desktop)
     test -f "$HOME/.config/Code/User/settings.json"
     grep -q Meslo "$scratch/assets"

@@ -57,6 +57,31 @@ is_commit_ref() {
   [[ "$1" =~ ^[0-9a-fA-F]{7,40}$ ]]
 }
 
+is_machine_profile() {
+  case "$1" in
+  personal-mac | work-mac | linux-desktop | linux-headless) return 0 ;;
+  *) return 1 ;;
+  esac
+}
+
+machine_from_choice() {
+  case "$1" in
+  1 | personal-mac) printf '%s\n' personal-mac ;;
+  2 | work-mac) printf '%s\n' work-mac ;;
+  3 | linux-desktop) printf '%s\n' linux-desktop ;;
+  4 | linux-headless) printf '%s\n' linux-headless ;;
+  *) return 1 ;;
+  esac
+}
+
+machine_matches_os() {
+  case "$(uname -s)" in
+  Darwin) [[ "$1" == *-mac ]] ;;
+  Linux) [[ "$1" == linux-* ]] ;;
+  *) return 1 ;;
+  esac
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
   --ref)
@@ -159,10 +184,9 @@ ensure_minimal_deps() {
     fi
     # Move the usual profile choice ahead of chezmoi only when an interactive
     # first install needs to decide whether it may use sudo.
-    if ((EUID != 0 && ${#need_apt[@]})) && [[ -z "$MACHINE" && "$APPLY" == true && -t 2 &&
+    if ((EUID != 0 && ${#need_apt[@]})) && [[ -z "$MACHINE" && "$APPLY" == true &&
       ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/chezmoi.toml" ]]; then
-      read -r -p "Machine (linux-headless or linux-desktop): " MACHINE </dev/tty
-      [[ "$MACHINE" == linux-headless || "$MACHINE" == linux-desktop ]] || die "invalid Linux profile"
+      prompt_machine
     fi
     if ((${#need_apt[@]})) && [[ "$EUID" == 0 || "$MACHINE" == linux-desktop ]]; then
       echo "Installing missing packages: ${need_apt[*]}"
@@ -199,6 +223,36 @@ load_macos_brew() {
 
 have_tty() {
   [[ -e /dev/tty ]] && { : </dev/tty; } 2>/dev/null
+}
+
+prompt_machine() {
+  local choice="" selected=""
+
+  [[ -n "$MACHINE" ]] && return 0
+  have_tty || return 0
+
+  while true; do
+    cat >&2 <<'EOF'
+Choose a machine profile:
+  1) personal-mac     Personal Mac. Homebrew, iTerm2, Meslo, VS Code. Codex and Claude.
+  2) work-mac         Work Mac. Same Mac tools. Claude only.
+  3) linux-desktop    Linux desktop. APT, Meslo, VS Code. Codex and Claude.
+  4) linux-headless   Linux server. CLI tools. No desktop apps.
+EOF
+    read -r -p "Enter 1-4: " choice </dev/tty || die "machine selection cancelled"
+    selected="$(machine_from_choice "${choice}" || true)"
+    if [[ -z "${selected}" ]]; then
+      echo "Enter 1, 2, 3, 4, or a profile name." >&2
+      continue
+    fi
+    if ! machine_matches_os "${selected}"; then
+      echo "${selected} does not match this $(uname -s) machine." >&2
+      continue
+    fi
+    MACHINE="${selected}"
+    echo "Using profile: ${MACHINE}" >&2
+    return 0
+  done
 }
 
 ensure_macos_clt() {
@@ -471,6 +525,7 @@ run_chezmoi() {
   fi
 
   echo "Initializing chezmoi from ${DEST}"
+  prompt_machine
   build_chezmoi_args
   if ((${#CHEZMOI_ARGS[@]})); then
     chezmoi init --source "${DEST}" --apply "${CHEZMOI_ARGS[@]}"
@@ -478,6 +533,10 @@ run_chezmoi() {
     chezmoi init --source "${DEST}" --apply
   fi
 }
+
+if [[ -n "${MACHINE}" ]] && ! is_machine_profile "${MACHINE}"; then
+  die "invalid --machine: ${MACHINE} (personal-mac | work-mac | linux-desktop | linux-headless)"
+fi
 
 export PATH="${HOME}/.local/bin:$PATH"
 ensure_minimal_deps

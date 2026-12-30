@@ -8,6 +8,7 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 - Restored root [`bootstrap.sh`](bootstrap.sh) for the curl|bash one-liner. It clones `main` to `~/.dotfiles`, installs chezmoi, and runs `chezmoi init --apply`. Rerun it once to move an existing Chezmoi checkout from `v2` to `main` for future `pb update` runs.
 - On macOS, bootstrap installs the Xcode Command Line Tools and Homebrew when they are missing, then continues with Chezmoi.
+- Bootstrap asks for a numbered machine profile with a short description of each option. Git name and email default to Cameron Barker and `barker.cameron@gmail.com`.
 - The PB iTerm2 profile now pins a dark Catppuccin Mocha palette so it stays readable in macOS light mode.
 - Added copy-mode chezmoi profiles for personal and work Macs, desktop Linux and headless Linux.
 - Moved the PB shell toolkit into the user config directory with native zsh history, Antidote, mise and direnv.

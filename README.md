@@ -17,7 +17,7 @@ The work profile leaves existing Codex files and managed Claude settings alone. 
 
 ## Start from this checkout
 
-Run these commands from the repository root. Use `~/.dotfiles` for a new checkout. Chezmoi records the actual path so an existing clone can stay where it is. Choose the machine, name and email at initialization. Run `chezmoi init --prompt` to change them.
+Run these commands from the repository root. Use `~/.dotfiles` for a new checkout. Chezmoi records the actual path so an existing clone can stay where it is. Bootstrap lists the four profiles and asks for a number. Name and email default to `Cameron Barker` and `barker.cameron@gmail.com` for Git commits; press Enter to keep them or type a replacement. Run `chezmoi init --prompt` to change them.
 
 ### One-liner from `main` (mutable, not verified)
 
@@ -29,7 +29,7 @@ Bootstrap defaults to `main`. When piped into Bash without `--sha256`, it assume
 
 On a fresh Mac, bootstrap installs the Xcode Command Line Tools and Homebrew when they are missing. Accept the Apple dialog, enter your password if Homebrew asks, and leave the terminal open until it finishes.
 
-For a headless Debian or Ubuntu host, use the same command as root or as a regular user. Choose `linux-headless` when prompted or replace `bash` with `bash -s -- --machine linux-headless`. Run it as the account whose home you want to configure.
+For a headless Debian or Ubuntu host, use the same command as root or as a regular user. Choose `4` or `linux-headless` when prompted, or replace `bash` with `bash -s -- --machine linux-headless`. Run it as the account whose home you want to configure.
 
 - **Root** installs packages directly with APT, enables unattended upgrades on systemd and can change the login shell in an interactive session.
 - **Regular users** never invoke sudo during headless setup, even when it is installed. Mise provides tools such as ripgrep, fd, bat and fzf in your home directory. Setup leaves system packages, services and the login shell alone.

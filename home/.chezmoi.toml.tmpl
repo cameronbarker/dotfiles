@@ -7,5 +7,5 @@ isMac = {{ hasSuffix "-mac" $machine }}
 isWork = {{ $work }}
 isHeadless = {{ eq $machine "linux-headless" }}
 aiCli = {{ if $work }}"claude"{{ else }}"codex"{{ end }}
-name = {{ promptStringOnce . "name" "name" | quote }}
-email = {{ promptStringOnce . "email" "email" | quote }}
+name = {{ promptStringOnce . "name" "name" "Cameron Barker" | quote }}
+email = {{ promptStringOnce . "email" "email" "barker.cameron@gmail.com" | quote }}
